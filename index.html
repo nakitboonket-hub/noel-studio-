@@ -1,0 +1,2314 @@
+```html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Noel Studio ✦ — Modern Warm Holiday Glam A3 Collaborative Canvas</title>
+
+  <!-- Google Fonts: Playfair Display (Luxury Glam Brand), IBM Plex Sans Thai (Clean Modern UI/Formal), Mali (Handwritten Notes) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Mali:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Firebase JS SDK v10 Compat (App + Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <!-- html2canvas & jsPDF for A3 Landscape Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --gold-deep: #C89548;
+      --gold-light: #E7C47F;
+      --gold-hairline: #E5C890;
+      --cranberry: #A92638;
+      --cranberry-hover: #8D1E2E;
+      --pine: #1E4D3B;
+      --pine-hover: #163A2C;
+      --espresso: #261914;
+      --ivory: #FFFDF9;
+    }
+
+    * {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      box-sizing: border-box;
+    }
+
+    .font-brand {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-hand {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    /* Static Lightweight Modern Warm Holiday Glam Background (Zero animations, Zero canvas, Zero blur) */
+    body {
+      background-color: #4A2B18;
+      background-image:
+        radial-gradient(ellipse 72% 62% at 50% 48%, rgba(217, 155, 82, 0.56) 0%, rgba(168, 108, 52, 0.34) 42%, rgba(74, 43, 24, 0.92) 100%),
+        linear-gradient(135deg, #54321D 0%, #6B4226 50%, #4A2B18 100%);
+      color: var(--espresso);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Thin 3px Metallic Champagne-Gold Accent Strip */
+    .gold-accent-bar {
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg, #B58136 0%, #F3D99B 32%, #C89548 58%, #F7E3B2 82%, #B58136 100%);
+    }
+
+    /* High-Opacity Solid Pearl Ivory Surfaces (NO backdrop-filter for 60fps performance) */
+    .glam-bar {
+      background-color: rgba(255, 253, 249, 0.97);
+      border-bottom: 1px solid var(--gold-hairline);
+      box-shadow: 0 4px 16px rgba(38, 25, 20, 0.16);
+    }
+
+    .glam-card {
+      background-color: #FFFDF9;
+      border: 1px solid var(--gold-hairline);
+      box-shadow: 0 12px 30px rgba(38, 25, 20, 0.24);
+    }
+
+    .glam-dock {
+      background-color: rgba(255, 253, 249, 0.97);
+      border: 1px solid var(--gold-hairline);
+      box-shadow: 0 8px 24px rgba(38, 25, 20, 0.24);
+    }
+
+    /* Sleek Modern Pill Buttons */
+    .btn-cranberry {
+      background-color: var(--cranberry);
+      color: #FFFFFF;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .btn-cranberry:hover {
+      background-color: var(--cranberry-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-pine {
+      background-color: var(--pine);
+      color: #FFFFFF;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .btn-pine:hover {
+      background-color: var(--pine-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-gold-outline {
+      background-color: #FFFDF9;
+      color: var(--espresso);
+      border: 1px solid var(--gold-hairline);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-gold-outline:hover {
+      background-color: #FAF3E6;
+      border-color: var(--gold-deep);
+    }
+
+    /* Ultra-Lightweight Subtle Champagne-Gold Fairy Dots (opacity-only, zero shadows) */
+    @keyframes dot-twinkle {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.3; }
+    }
+    .fairy-dot-a { animation: dot-twinkle 3.2s ease-in-out infinite; }
+    .fairy-dot-b { animation: dot-twinkle 3.8s ease-in-out 1.4s infinite; }
+
+    /* Pure White A3 Landscape Sheet (1400 x 990) */
+    .a3-board {
+      width: 1400px;
+      height: 990px;
+      background: #FFFFFF;
+      color: #1A1A1A;
+      position: relative;
+      border: 1px solid var(--gold-hairline);
+      box-shadow: 0 14px 36px rgba(38, 25, 20, 0.32);
+      transform-origin: top left;
+      overflow: hidden;
+    }
+
+    /* ==================== GPU-ACCELERATED STICKY NOTES ==================== */
+    .sticky-note {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      border-radius: 10px;
+      border: 1px solid rgba(200, 149, 72, 0.42);
+      box-shadow: 0 4px 12px rgba(38, 25, 20, 0.12);
+      will-change: transform;
+    }
+
+    .sticky-note.size-s {
+      width: 168px;
+      height: 126px;
+    }
+    .sticky-note.size-m {
+      width: 222px;
+      height: 162px;
+    }
+
+    .sticky-note.is-dragging {
+      opacity: 0.94;
+      z-index: 9999 !important;
+      box-shadow: 0 12px 24px rgba(38, 25, 20, 0.22);
+    }
+
+    /* Dedicated Top Drag Bar (.note-header) */
+    .note-header {
+      height: 26px;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: grab;
+      touch-action: none;
+      position: relative;
+      border-bottom: 1px solid rgba(200, 149, 72, 0.24);
+      flex-shrink: 0;
+    }
+    .note-header:active {
+      cursor: grabbing;
+    }
+
+    /* Sleek Translucent Champagne Gold-Foil Strip */
+    .gold-foil-strip {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 52px;
+      height: 11px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, rgba(200, 149, 72, 0.55), rgba(243, 217, 155, 0.85), rgba(200, 149, 72, 0.55));
+      border: 1px solid rgba(200, 149, 72, 0.35);
+      pointer-events: none;
+    }
+
+    /* Direct-Click Textarea (Zero conflict with drag) */
+    .note-textarea {
+      flex: 1;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 6px 9px 18px 9px;
+      font-family: 'Mali', cursive, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.42;
+      color: #261914;
+      overflow-y: auto;
+      user-select: text;
+      -webkit-user-select: text;
+      cursor: text;
+      touch-action: auto;
+    }
+    .sticky-note.size-m .note-textarea {
+      font-size: 14px;
+    }
+    .note-textarea::placeholder {
+      color: rgba(38, 25, 20, 0.36);
+      font-weight: 500;
+    }
+
+    /* Export Mirror Div (Preserves line breaks cleanly during html2canvas capture) */
+    .note-export-text {
+      display: none;
+      flex: 1;
+      width: 100%;
+      padding: 6px 9px 16px 9px;
+      font-family: 'Mali', cursive, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.42;
+      color: #261914;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: hidden;
+    }
+    .sticky-note.size-m .note-export-text {
+      font-size: 14px;
+    }
+
+    /* Tiny Author Badge at Bottom-Right */
+    .note-author-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 7px;
+      font-size: 9px;
+      font-weight: 500;
+      color: rgba(38, 25, 20, 0.52);
+      pointer-events: none;
+      max-width: 96px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Minimal Corner Sticker */
+    .note-sticker-badge {
+      position: absolute;
+      top: -9px;
+      right: -8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #FFFDF9;
+      border: 1px solid var(--gold-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Mini Header Action Buttons */
+    .note-mini-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(255, 253, 249, 0.82);
+      border: 1px solid rgba(200, 149, 72, 0.35);
+      color: var(--espresso);
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+      flex-shrink: 0;
+    }
+    .note-mini-btn:hover {
+      background: #FFFFFF;
+    }
+
+    /* Formal Mode (โหมดส่งอาจารย์) */
+    body.formal-mode .gold-foil-strip,
+    body.formal-mode .note-sticker-badge,
+    body.formal-mode .note-author-badge {
+      display: none !important;
+    }
+    body.formal-mode .sticky-note {
+      border-radius: 4px;
+      border: 1px solid #CBD5E1;
+      box-shadow: none;
+    }
+    body.formal-mode .note-textarea,
+    body.formal-mode .note-export-text {
+      font-family: 'IBM Plex Sans Thai', sans-serif !important;
+      font-weight: 500;
+      font-size: 13.5px;
+    }
+
+    /* Export Mode (Clean Print-Ready A3 Landscape) */
+    body.export-mode .no-export {
+      display: none !important;
+    }
+    body.export-mode .a3-board {
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      transform: scale(1) !important;
+    }
+    body.export-mode .note-textarea {
+      display: none !important;
+    }
+    body.export-mode .note-export-text {
+      display: block !important;
+    }
+    body.export-mode .note-header {
+      height: 8px !important;
+      border-bottom: none !important;
+    }
+
+    /* Guide Slide-Over Drawer (GPU transform only) */
+    #guide-drawer {
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+    #guide-drawer.closed {
+      transform: translateX(100%);
+    }
+
+    /* Clean Scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(38, 25, 20, 0.12);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(231, 196, 127, 0.55);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(231, 196, 127, 0.85);
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+  <!-- ==================== SLEEK MODERN GLAM NAVBAR ==================== -->
+  <header class="glam-bar z-40 shrink-0 relative">
+    <!-- Thin 3px Metallic Champagne-Gold Top Accent -->
+    <div class="gold-accent-bar"></div>
+
+    <div class="px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Brand + Connection Badge + 3 Sheet Tabs -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-[#261914] text-[#E7C47F] border border-[#C89548] flex items-center justify-center text-base shrink-0">
+            ✦
+          </div>
+          <div class="leading-tight">
+            <div class="font-brand italic font-bold text-[#261914] text-lg sm:text-xl tracking-wide flex items-center gap-1">
+              Noel Studio <span class="text-[#C89548] not-italic text-sm">✦</span>
+            </div>
+            <div id="sync-status" class="text-[11px] font-medium text-[#8C6D46] flex items-center gap-1">
+              <span>🟡 กำลังเชื่อมต่อ...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 A3 Sheet Tabs -->
+        <nav class="flex items-center bg-[#F6EFE4] p-1 rounded-full border border-[#E5C890] gap-1">
+          <button onclick="switchBoard('cp')" id="tab-cp" class="tab-btn px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold transition-colors bg-[#A92638] text-white">
+            1. Customer Profile
+          </button>
+          <button onclick="switchBoard('vp')" id="tab-vp" class="tab-btn px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium transition-colors text-[#261914] hover:bg-white">
+            2. Value Map
+          </button>
+          <button onclick="switchBoard('bmc')" id="tab-bmc" class="tab-btn px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium transition-colors text-[#261914] hover:bg-white">
+            3. Business Model Canvas
+          </button>
+        </nav>
+      </div>
+
+      <!-- Right: Live Online Avatars, Room Pill, Profile, Guide, Export -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Online Teammates -->
+        <div id="online-avatars" class="hidden md:flex items-center -space-x-1.5 mr-0.5" title="เพื่อนที่กำลังออนไลน์ในห้องนี้"></div>
+
+        <!-- Room Code & Invite -->
+        <div class="flex items-center bg-white border border-[#E5C890] rounded-full pl-3 pr-1 py-0.5 gap-1.5">
+          <span class="text-[11px] text-[#7A5E42] font-medium hidden lg:inline">ห้อง:</span>
+          <span id="room-code-display" class="font-semibold text-xs sm:text-sm tracking-wider text-[#A92638]">------</span>
+          <button onclick="openRoomModal()" title="เปลี่ยนห้อง / สร้างห้องใหม่" class="w-6 h-6 rounded-full bg-[#F6EFE4] hover:bg-[#E7C47F]/40 text-[#261914] flex items-center justify-center text-xs font-semibold transition-colors">
+            ⇄
+          </button>
+          <button onclick="copyInviteLink()" class="btn-pine text-xs font-medium px-3 py-1 rounded-full">
+            เชิญเพื่อน
+          </button>
+        </div>
+
+        <!-- Profile Pill -->
+        <button onclick="openProfileModal()" class="btn-gold-outline text-xs sm:text-sm font-medium px-3 py-1 rounded-full flex items-center gap-1.5" title="แก้ไขชื่อเล่นและอวาตาร์">
+          <span id="my-avatar-display" class="text-sm leading-none">✨</span>
+          <span id="nickname-display" class="max-w-[84px] truncate">เพื่อนในกลุ่ม</span>
+        </button>
+
+        <!-- Guide Button -->
+        <button onclick="toggleGuideDrawer()" class="btn-gold-outline text-xs sm:text-sm font-medium px-3 py-1 rounded-full">
+          คู่มือ 15 หัวข้อ
+        </button>
+
+        <!-- Export Dropdown -->
+        <div class="relative">
+          <button onclick="toggleExportMenu()" id="export-btn" class="btn-cranberry text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-full flex items-center gap-1">
+            <span>ส่งออก PDF</span>
+            <span class="text-[10px]">▾</span>
+          </button>
+          <div id="export-menu" class="hidden absolute right-0 mt-2 w-72 glam-card rounded-2xl p-1.5 z-50 text-[#261914]">
+            <button onclick="exportCurrentPDF()" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[#F6EFE4] text-sm flex items-start gap-2.5 transition-colors">
+              <span class="text-base mt-0.5">📄</span>
+              <div>
+                <div class="font-semibold">ดาวน์โหลดหน้านี้ (PDF A3 แนวนอน)</div>
+                <div class="text-[11px] text-[#7A5E42]">เฉพาะใบงานแผ่นที่กำลังเปิดอยู่</div>
+              </div>
+            </button>
+            <button onclick="exportAllPDF()" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[#F6EFE4] text-sm flex items-start gap-2.5 transition-colors">
+              <span class="text-base mt-0.5">📚</span>
+              <div>
+                <div class="font-semibold">รวมครบทั้ง 3 แผ่น (PDF A3 แนวนอน)</div>
+                <div class="text-[11px] text-[#7A5E42]">รวม 3 หน้า A3 ในไฟล์เดียวพร้อมส่ง</div>
+              </div>
+            </button>
+            <hr class="my-1 border-[#E5C890]/50" />
+            <button onclick="exportCurrentPNG()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#F6EFE4] text-sm flex items-center gap-2.5 transition-colors">
+              <span class="text-base">🖼️</span>
+              <span class="font-semibold">บันทึกเป็นรูปภาพ (PNG ความละเอียดสูง)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ultra-Minimal Static Champagne-Gold Fairy Dots Strip (Zero Shadows, Zero Lag) -->
+    <div class="no-export pointer-events-none absolute left-0 right-0 -bottom-[4px] flex justify-around px-8">
+      <span class="w-1.5 h-1.5 rounded-full bg-[#E7C47F] fairy-dot-a"></span>
+      <span class="w-1 h-1 rounded-full bg-[#C89548] opacity-70"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-[#F3D99B] fairy-dot-b"></span>
+      <span class="w-1 h-1 rounded-full bg-[#C89548] opacity-70"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-[#E7C47F] fairy-dot-a"></span>
+      <span class="w-1 h-1 rounded-full bg-[#C89548] opacity-70 hidden sm:inline-block"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-[#F3D99B] fairy-dot-b hidden sm:inline-block"></span>
+      <span class="w-1 h-1 rounded-full bg-[#C89548] opacity-70 hidden md:inline-block"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-[#E7C47F] fairy-dot-a hidden md:inline-block"></span>
+      <span class="w-1 h-1 rounded-full bg-[#C89548] opacity-70 hidden lg:inline-block"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-[#F3D99B] fairy-dot-b hidden lg:inline-block"></span>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN A3 WORKSPACE (PERFECTLY CENTERED VIA FLEXBOX) ==================== -->
+  <main id="workspace-viewport" class="flex-1 overflow-auto relative z-10 w-full flex justify-center items-start pt-6 px-6 pb-24">
+    <div id="boards-wrapper" class="relative shrink-0">
+
+      <!-- =========================================================
+           SHEET 1: CUSTOMER PROFILE (A3 Landscape 1400 x 990)
+      ========================================================= -->
+      <section id="board-cp" class="a3-board rounded-lg">
+        <div class="absolute top-6 left-10 z-10">
+          <h1 class="text-4xl font-bold text-[#1A1A1A] tracking-tight">Customer Profile</h1>
+          <p class="text-xs text-slate-500 mt-0.5">ทำความเข้าใจกลุ่มลูกค้า/ผู้ใช้งาน (Jobs • Pain • Gain)</p>
+        </div>
+
+        <svg viewBox="0 0 1400 990" class="w-full h-full absolute inset-0 pointer-events-none">
+          <!-- Outer Circle -->
+          <circle cx="700" cy="435" r="372" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5" />
+          <!-- Bottom-Left Pain Sector (#DC2626 matching original A3 template) -->
+          <path d="M 700 435 L 328 435 A 372 372 0 0 0 963.04 698.04 Z" fill="#DC2626" stroke="#1A1A1A" stroke-width="4" />
+          <!-- Dividers -->
+          <line x1="700" y1="435" x2="328" y2="435" stroke="#1A1A1A" stroke-width="4" />
+          <line x1="700" y1="435" x2="963.04" y2="171.96" stroke="#1A1A1A" stroke-width="4" />
+          <line x1="700" y1="435" x2="963.04" y2="698.04" stroke="#1A1A1A" stroke-width="4" />
+          <circle cx="700" cy="435" r="372" fill="none" stroke="#1A1A1A" stroke-width="6" />
+
+          <!-- Center Left-Facing Profile Head Silhouette -->
+          <circle cx="700" cy="435" r="78" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5" />
+          <g transform="translate(650, 385)">
+            <path d="M 52 10 C 26 10, 14 28, 12 46 L 4 56 L 14 60 L 14 70 L 28 70 L 18 76 C 24 88, 38 92, 54 92 C 74 92, 88 74, 88 52 C 88 28, 74 10, 52 10 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="4.5" stroke-linejoin="round" />
+            <circle cx="34" cy="45" r="4.5" fill="#1A1A1A" />
+          </g>
+
+          <!-- Smiley Face SVG (Gain) -->
+          <g transform="translate(525, 195)">
+            <circle cx="14" cy="14" r="4.5" fill="#1A1A1A" />
+            <circle cx="42" cy="14" r="4.5" fill="#1A1A1A" />
+            <path d="M 10 30 Q 28 48 46 30" fill="none" stroke="#1A1A1A" stroke-width="4.5" stroke-linecap="round" />
+          </g>
+
+          <!-- Sad Face SVG (Pain) -->
+          <g transform="translate(525, 592)">
+            <circle cx="14" cy="14" r="4.5" fill="#FFFFFF" />
+            <circle cx="42" cy="14" r="4.5" fill="#FFFFFF" />
+            <path d="M 10 42 Q 28 24 46 42" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+          </g>
+
+          <!-- Checklist SVG (Jobs) -->
+          <g transform="translate(882, 355)">
+            <path d="M 4 12 L 10 18 L 22 6" fill="none" stroke="#1A1A1A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="30" y1="12" x2="62" y2="12" stroke="#1A1A1A" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M 4 36 L 10 42 L 22 30" fill="none" stroke="#1A1A1A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="30" y1="36" x2="62" y2="36" stroke="#1A1A1A" stroke-width="4.5" stroke-linecap="round" />
+            <circle cx="12" cy="60" r="7" fill="none" stroke="#1A1A1A" stroke-width="4" />
+            <line x1="30" y1="60" x2="62" y2="60" stroke="#1A1A1A" stroke-width="4.5" stroke-linecap="round" />
+          </g>
+        </svg>
+
+        <!-- Section Headers + Guide (?) + Quick-Add (+) -->
+        <div class="absolute top-[106px] left-[585px] z-10">
+          <div class="flex items-center gap-1.5">
+            <h2 class="text-xl font-bold text-[#1A1A1A]">Customers/ Users gain</h2>
+            <button onclick="openGuideTopic('cp_gain')" class="no-export w-6 h-6 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[#261914] text-xs font-bold flex items-center justify-center hover:bg-[#E7C47F]/40" title="ดูคู่มือ & ตัวอย่าง">?</button>
+            <button onclick="addStickyNote('cp', 'cp_gain')" class="no-export w-6 h-6 rounded-full bg-[#1E4D3B] text-white text-sm font-bold flex items-center justify-center hover:bg-[#163A2C]" title="เพิ่มโพสต์อิทช่องนี้">+</button>
+          </div>
+          <ul class="text-xs text-slate-700 list-disc pl-4 mt-1 leading-relaxed">
+            <li>Value added</li>
+            <li>Meet to beyond expectation</li>
+          </ul>
+        </div>
+
+        <div class="absolute top-[510px] left-[360px] z-10">
+          <div class="flex items-center gap-1.5">
+            <h2 class="text-xl font-bold text-white">Customers/ Users pain</h2>
+            <button onclick="openGuideTopic('cp_pain')" class="no-export w-6 h-6 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[#261914] text-xs font-bold flex items-center justify-center hover:bg-[#E7C47F]/40" title="ดูคู่มือ & ตัวอย่าง">?</button>
+            <button onclick="addStickyNote('cp', 'cp_pain')" class="no-export w-6 h-6 rounded-full bg-[#1E4D3B] border border-white text-white text-sm font-bold flex items-center justify-center hover:bg-[#163A2C]" title="เพิ่มโพสต์อิทช่องนี้">+</button>
+          </div>
+          <ul class="text-xs text-white/95 list-disc pl-5 mt-1 leading-relaxed font-medium">
+            <li>Meet needs + Functionality</li>
+          </ul>
+        </div>
+
+        <div class="absolute top-[445px] left-[875px] z-10">
+          <div class="flex items-center gap-1.5">
+            <h2 class="text-xl font-bold text-[#1A1A1A] leading-tight">Customers/<br/>Users' jobs</h2>
+            <div class="flex flex-col gap-1 no-export">
+              <button onclick="openGuideTopic('cp_jobs')" class="w-6 h-6 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[#261914] text-xs font-bold flex items-center justify-center hover:bg-[#E7C47F]/40" title="ดูคู่มือ & ตัวอย่าง">?</button>
+              <button onclick="addStickyNote('cp', 'cp_jobs')" class="w-6 h-6 rounded-full bg-[#1E4D3B] text-white text-sm font-bold flex items-center justify-center hover:bg-[#163A2C]" title="เพิ่มโพสต์อิทช่องนี้">+</button>
+            </div>
+          </div>
+          <ul class="text-xs text-slate-700 list-disc pl-4 mt-1 leading-relaxed">
+            <li>Functional Jobs</li>
+            <li>Emotional Jobs</li>
+            <li>Social Jobs</li>
+          </ul>
+        </div>
+
+        <!-- Sticky Notes Layer -->
+        <div id="notes-layer-cp" class="absolute inset-0 pointer-events-none z-20"></div>
+
+        <!-- Footer: 2-Column Group Members (1-7) -->
+        <div class="absolute bottom-5 left-10 right-10 border-t border-slate-300 pt-2.5">
+          <div class="text-sm font-semibold text-[#1A1A1A] mb-1.5">รายชื่อสมาชิกในกลุ่ม (6-7 คน)</div>
+          <div class="grid grid-cols-2 gap-x-12 text-xs" data-members-container="cp"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SHEET 2: VALUE PROPOSITIONS MAP (A3 Landscape 1400 x 990)
+      ========================================================= -->
+      <section id="board-vp" class="a3-board rounded-lg hidden">
+        <div class="absolute top-6 left-10 z-10">
+          <h1 class="text-4xl font-bold text-[#1A1A1A] tracking-tight">Value propositions map</h1>
+          <p class="text-xs text-slate-500 mt-0.5">ออกแบบสินค้า บริการ และคุณค่าที่ส่งมอบให้ลูกค้า</p>
+        </div>
+
+        <svg viewBox="0 0 1400 990" class="w-full h-full absolute inset-0 pointer-events-none">
+          <rect x="330" y="75" width="740" height="725" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="6" />
+          <line x1="330" y1="75" x2="700" y2="438" stroke="#1A1A1A" stroke-width="4" />
+          <line x1="330" y1="800" x2="700" y2="438" stroke="#1A1A1A" stroke-width="4" />
+          <line x1="700" y1="438" x2="1070" y2="438" stroke="#1A1A1A" stroke-width="4" />
+
+          <!-- Incoming Arrows -->
+          <line x1="875" y1="75" x2="875" y2="140" stroke="#1A1A1A" stroke-width="3" />
+          <polyline points="866,130 875,142 884,130" fill="none" stroke="#1A1A1A" stroke-width="3" />
+          <line x1="330" y1="635" x2="405" y2="565" stroke="#1A1A1A" stroke-width="3" />
+          <polyline points="392,565 406,564 404,578" fill="none" stroke="#1A1A1A" stroke-width="3" />
+          <line x1="875" y1="800" x2="875" y2="735" stroke="#1A1A1A" stroke-width="3" />
+          <polyline points="866,745 875,733 884,745" fill="none" stroke="#1A1A1A" stroke-width="3" />
+
+          <!-- Center Gift Box SVG -->
+          <g transform="translate(615, 345)">
+            <rect x="0" y="25" width="170" height="160" fill="#FFFFFF" />
+            <path d="M 85 45 C 55 15, 35 35, 55 50 C 65 56, 80 52, 85 45 Z" fill="none" stroke="#1A1A1A" stroke-width="6" stroke-linejoin="round" />
+            <path d="M 85 45 C 115 15, 135 35, 115 50 C 105 56, 90 52, 85 45 Z" fill="none" stroke="#1A1A1A" stroke-width="6" stroke-linejoin="round" />
+            <rect x="18" y="48" width="134" height="32" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="6" />
+            <rect x="28" y="80" width="114" height="92" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="6" />
+            <line x1="85" y1="48" x2="85" y2="172" stroke="#1A1A1A" stroke-width="6" />
+          </g>
+
+          <!-- Upward Trend Chart SVG (Gain Creators) -->
+          <g transform="translate(930, 148)">
+            <polyline points="0,0 0,78 88,78" fill="none" stroke="#1A1A1A" stroke-width="6" stroke-linecap="square" />
+            <polyline points="15,62 40,35 56,47 82,16" fill="none" stroke="#1A1A1A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+            <polyline points="66,16 82,16 82,32" fill="none" stroke="#1A1A1A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+
+          <!-- Barcode + Serving Cloche SVG (Products & Services) -->
+          <g transform="translate(362, 372)">
+            <rect x="0" y="0" width="6" height="44" fill="#1A1A1A" />
+            <rect x="10" y="0" width="3" height="44" fill="#1A1A1A" />
+            <rect x="17" y="0" width="8" height="44" fill="#1A1A1A" />
+            <rect x="29" y="0" width="4" height="44" fill="#1A1A1A" />
+            <rect x="37" y="0" width="6" height="44" fill="#1A1A1A" />
+            <rect x="47" y="0" width="3" height="44" fill="#1A1A1A" />
+            <rect x="54" y="0" width="7" height="44" fill="#1A1A1A" />
+            <circle cx="88" cy="24" r="5" fill="#1A1A1A" />
+            <path d="M 56 54 A 32 26 0 0 1 120 54 Z" fill="#1A1A1A" />
+            <rect x="50" y="57" width="76" height="6" rx="3" fill="#1A1A1A" />
+          </g>
+
+          <!-- Capsule Pill SVG (Pain Relievers) -->
+          <g transform="translate(918, 575) rotate(35)">
+            <rect x="0" y="0" width="88" height="38" rx="19" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5" />
+            <path d="M 44 0 L 69 0 A 19 19 0 0 1 69 38 L 44 38 Z" fill="#1A1A1A" />
+          </g>
+        </svg>
+
+        <!-- Labels + Guide (?) + Quick-Add (+) -->
+        <div class="absolute top-[102px] left-[520px] max-w-[345px] z-10">
+          <div class="flex items-center gap-1.5">
+            <h2 class="text-base font-bold text-[#1A1A1A]">เราช่วยให้ลูกค้าได้สิ่งดี ๆ เพิ่มขึ้นอย่างไร?</h2>
+            <button onclick="openGuideTopic('vp_gain_creators')" class="no-export w-6 h-6 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[#261914] text-xs font-bold flex items-center justify-center shrink-0">?</button>
+            <button onclick="addStickyNote('vp', 'vp_gain_creators')" class="no-export w-6 h-6 rounded-full bg-[#1E4D3B] text-white text-sm font-bold flex items-center justify-center shrink-0">+</button>
+          </div>
+          <p class="text-xs text-slate-600 mt-0.5"><strong class="text-[#1A1A1A]">Gain Creators</strong> describe how your products and services create customer gains.</p>
+        </div>
+
+        <div class="absolute top-[315px] left-[358px] max-w-[235px] z-10">
+          <div class="flex items-center gap-1.5">
+            <h2 class="text-base font-bold text-[#1A1A1A]">เราขายอะไรให้ลูกค้า?</h2>
+            <button onclick="openGuideTopic('vp_products')" class="no-export w-6 h-6 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[#261914] text-xs font-bold flex items-center justify-center shrink-0">?</button>
+            <button onclick="addStickyNote('vp', 'vp_products')" class="no-export w-6 h-6 rounded-full bg-[#1E4D3B] text-white text-sm font-bold flex items-center justify-center shrink-0">+</button>
+          </div>
+          <p class="text-xs text-slate-600 mt-[82px]">A list of all the <strong class="text-[#1A1A1A]">Products and Services</strong></p>
+        </div>
+
+        <div class="absolute top-[648px] left-[520px] max-w-[345px] z-10">
+          <div class="flex items-center gap-1.5">
+            <h2 class="text-base font-bold text-[#1A1A1A]">เราช่วยลูกค้าจัดการกับปัญหาด้วยอะไร?</h2>
+            <button onclick="openGuideTopic('vp_pain_relievers')" class="no-export w-6 h-6 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[#261914] text-xs font-bold flex items-center justify-center shrink-0">?</button>
+            <button onclick="addStickyNote('vp', 'vp_pain_relievers')" class="no-export w-6 h-6 rounded-full bg-[#1E4D3B] text-white text-sm font-bold flex items-center justify-center shrink-0">+</button>
+          </div>
+          <p class="text-xs text-slate-600 mt-0.5"><strong class="text-[#1A1A1A]">Pain Relievers</strong> describe how your products and services alleviate customer pains.</p>
+        </div>
+
+        <!-- Sticky Notes Layer -->
+        <div id="notes-layer-vp" class="absolute inset-0 pointer-events-none z-20"></div>
+
+        <!-- Footer: 2-Column Group Members -->
+        <div class="absolute bottom-5 left-10 right-10 border-t border-slate-300 pt-2.5">
+          <div class="text-sm font-semibold text-[#1A1A1A] mb-1.5">รายชื่อสมาชิกในกลุ่ม (6-7 คน)</div>
+          <div class="grid grid-cols-2 gap-x-12 text-xs" data-members-container="vp"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SHEET 3: THE BUSINESS MODEL CANVAS (A3 Landscape 1400 x 990)
+      ========================================================= -->
+      <section id="board-bmc" class="a3-board rounded-lg hidden p-8 flex flex-col justify-between">
+        <!-- Header & 4 Synced Meta Inputs -->
+        <div class="flex items-end justify-between gap-4 mb-3">
+          <h1 class="text-3xl font-bold text-[#1A1A1A] tracking-tight">The Business Model Canvas</h1>
+          <div class="grid grid-cols-4 gap-2.5 text-xs w-[760px]">
+            <div class="border border-[#1A1A1A] rounded px-2.5 py-1 bg-white">
+              <div class="text-[10px] font-semibold text-slate-500 uppercase">Designed for:</div>
+              <input id="bmc-designedFor" data-meta-key="designedFor" oninput="updateBmcMeta(this.getAttribute('data-meta-key'), this.value)" type="text" placeholder="ชื่อโปรเจกต์/ธุรกิจ" class="w-full bg-transparent outline-none text-[#1A1A1A] font-semibold text-xs mt-0.5" />
+            </div>
+            <div class="border border-[#1A1A1A] rounded px-2.5 py-1 bg-white">
+              <div class="text-[10px] font-semibold text-slate-500 uppercase">Designed by:</div>
+              <input id="bmc-designedBy" data-meta-key="designedBy" oninput="updateBmcMeta(this.getAttribute('data-meta-key'), this.value)" type="text" placeholder="กลุ่มที่ / ชื่อทีม" class="w-full bg-transparent outline-none text-[#1A1A1A] font-semibold text-xs mt-0.5" />
+            </div>
+            <div class="border border-[#1A1A1A] rounded px-2.5 py-1 bg-white">
+              <div class="text-[10px] font-semibold text-slate-500 uppercase">Date:</div>
+              <input id="bmc-date" data-meta-key="date" oninput="updateBmcMeta(this.getAttribute('data-meta-key'), this.value)" type="text" placeholder="วว/ดด/ปปปป" class="w-full bg-transparent outline-none text-[#1A1A1A] font-semibold text-xs mt-0.5" />
+            </div>
+            <div class="border border-[#1A1A1A] rounded px-2.5 py-1 bg-white">
+              <div class="text-[10px] font-semibold text-slate-500 uppercase">Version:</div>
+              <input id="bmc-version" data-meta-key="version" oninput="updateBmcMeta(this.getAttribute('data-meta-key'), this.value)" type="text" placeholder="1.0" class="w-full bg-transparent outline-none text-[#1A1A1A] font-semibold text-xs mt-0.5" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Standard 9-Box BMC Grid -->
+        <div class="flex-1 border-2 border-[#1A1A1A] grid grid-cols-10 grid-rows-3 bg-white relative">
+          <!-- 1. Key Partnerships -->
+          <div class="col-span-2 row-span-2 border-r-2 border-b-2 border-[#1A1A1A] p-3">
+            <div class="flex items-start justify-between gap-1">
+              <div>
+                <div class="font-bold text-sm text-[#1A1A1A]">Key Partnerships</div>
+                <div class="text-[10px] text-slate-500">พันธมิตรหลัก</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-sm">🔗</span>
+                <button onclick="openGuideTopic('bmc_kp')" class="no-export w-5 h-5 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[10px] font-bold flex items-center justify-center">?</button>
+                <button onclick="addStickyNote('bmc', 'bmc_kp')" class="no-export w-5 h-5 rounded-full bg-[#1E4D3B] text-white text-xs font-bold flex items-center justify-center">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Key Activities -->
+          <div class="col-span-2 row-span-1 border-r-2 border-b-2 border-[#1A1A1A] p-3">
+            <div class="flex items-start justify-between gap-1">
+              <div>
+                <div class="font-bold text-sm text-[#1A1A1A]">Key Activities</div>
+                <div class="text-[10px] text-slate-500">กิจกรรมหลัก</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-sm">☑️</span>
+                <button onclick="openGuideTopic('bmc_ka')" class="no-export w-5 h-5 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[10px] font-bold flex items-center justify-center">?</button>
+                <button onclick="addStickyNote('bmc', 'bmc_ka')" class="no-export w-5 h-5 rounded-full bg-[#1E4D3B] text-white text-xs font-bold flex items-center justify-center">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Value Propositions -->
+          <div class="col-span-2 row-span-2 border-r-2 border-b-2 border-[#1A1A1A] p-3 bg-[#FFFDF9]">
+            <div class="flex items-start justify-between gap-1">
+              <div>
+                <div class="font-bold text-sm text-[#1A1A1A]">Value Propositions</div>
+                <div class="text-[10px] text-slate-500">คุณค่าที่ส่งมอบ</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-sm">🎁</span>
+                <button onclick="openGuideTopic('bmc_vp')" class="no-export w-5 h-5 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[10px] font-bold flex items-center justify-center">?</button>
+                <button onclick="addStickyNote('bmc', 'bmc_vp')" class="no-export w-5 h-5 rounded-full bg-[#1E4D3B] text-white text-xs font-bold flex items-center justify-center">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Customer Relationships -->
+          <div class="col-span-2 row-span-1 border-r-2 border-b-2 border-[#1A1A1A] p-3">
+            <div class="flex items-start justify-between gap-1">
+              <div>
+                <div class="font-bold text-sm text-[#1A1A1A]">Customer Relationships</div>
+                <div class="text-[10px] text-slate-500">ความสัมพันธ์กับลูกค้า</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-sm">❤️</span>
+                <button onclick="openGuideTopic('bmc_cr')" class="no-export w-5 h-5 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[10px] font-bold flex items-center justify-center">?</button>
+                <button onclick="addStickyNote('bmc', 'bmc_cr')" class="no-export w-5 h-5 rounded-full bg-[#1E4D3B] text-white text-xs font-bold flex items-center justify-center">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Customer Segments -->
+          <div class="col-span-2 row-span-2 border-b-2 border-[#1A1A1A] p-3 bg-[#FFFDF9]">
+            <div class="flex items-start justify-between gap-1">
+              <div>
+                <div class="font-bold text-sm text-[#1A1A1A]">Customer Segments</div>
+                <div class="text-[10px] text-slate-500">กลุ่มลูกค้าเป้าหมาย</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-sm">👥</span>
+                <button onclick="openGuideTopic('bmc_cs')" class="no-export w-5 h-5 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[10px] font-bold flex items-center justify-center">?</button>
+                <button onclick="addStickyNote('bmc', 'bmc_cs')" class="no-export w-5 h-5 rounded-full bg-[#1E4D3B] text-white text-xs font-bold flex items-center justify-center">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Key Resources -->
+          <div class="col-span-2 row-span-1 border-r-2 border-b-2 border-[#1A1A1A] p-3">
+            <div class="flex items-start justify-between gap-1">
+              <div>
+                <div class="font-bold text-sm text-[#1A1A1A]">Key Resources</div>
+                <div class="text-[10px] text-slate-500">ทรัพยากรหลัก</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-sm">🏭</span>
+                <button onclick="openGuideTopic('bmc_kr')" class="no-export w-5 h-5 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[10px] font-bold flex items-center justify-center">?</button>
+                <button onclick="addStickyNote('bmc', 'bmc_kr')" class="no-export w-5 h-5 rounded-full bg-[#1E4D3B] text-white text-xs font-bold flex items-center justify-center">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. Channels -->
+          <div class="col-span-2 row-span-1 border-r-2 border-b-2 border-[#1A1A1A] p-3">
+            <div class="flex items-start justify-between gap-1">
+              <div>
+                <div class="font-bold text-sm text-[#1A1A1A]">Channels</div>
+                <div class="text-[10px] text-slate-500">ช่องทางการเข้าถึง</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-sm">🚚</span>
+                <button onclick="openGuideTopic('bmc_ch')" class="no-export w-5 h-5 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[10px] font-bold flex items-center justify-center">?</button>
+                <button onclick="addStickyNote('bmc', 'bmc_ch')" class="no-export w-5 h-5 rounded-full bg-[#1E4D3B] text-white text-xs font-bold flex items-center justify-center">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. Cost Structure -->
+          <div class="col-span-5 row-span-1 border-r-2 border-[#1A1A1A] p-3">
+            <div class="flex items-start justify-between gap-1">
+              <div>
+                <div class="font-bold text-sm text-[#1A1A1A]">Cost Structure</div>
+                <div class="text-[10px] text-slate-500">โครงสร้างต้นทุน</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-sm">🏷️</span>
+                <button onclick="openGuideTopic('bmc_cost')" class="no-export w-5 h-5 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[10px] font-bold flex items-center justify-center">?</button>
+                <button onclick="addStickyNote('bmc', 'bmc_cost')" class="no-export w-5 h-5 rounded-full bg-[#1E4D3B] text-white text-xs font-bold flex items-center justify-center">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 9. Revenue Streams -->
+          <div class="col-span-5 row-span-1 p-3">
+            <div class="flex items-start justify-between gap-1">
+              <div>
+                <div class="font-bold text-sm text-[#1A1A1A]">Revenue Streams</div>
+                <div class="text-[10px] text-slate-500">กระแสรายได้</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-sm">💰</span>
+                <button onclick="openGuideTopic('bmc_rev')" class="no-export w-5 h-5 rounded-full bg-[#FFF6DC] border border-[#C89548] text-[10px] font-bold flex items-center justify-center">?</button>
+                <button onclick="addStickyNote('bmc', 'bmc_rev')" class="no-export w-5 h-5 rounded-full bg-[#1E4D3B] text-white text-xs font-bold flex items-center justify-center">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Notes Layer -->
+        <div id="notes-layer-bmc" class="absolute inset-0 pointer-events-none z-20"></div>
+
+        <!-- Footer: 2-Column Group Members -->
+        <div class="mt-3 pt-2 border-t border-slate-300">
+          <div class="text-sm font-semibold text-[#1A1A1A] mb-1">รายชื่อสมาชิกในกลุ่ม (6-7 คน)</div>
+          <div class="grid grid-cols-2 gap-x-12 text-xs" data-members-container="bmc"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== SLEEK FLOATING BOTTOM DOCK ==================== -->
+  <div class="no-export fixed bottom-4 left-1/2 -translate-x-1/2 glam-dock rounded-full px-3.5 sm:px-5 py-2 flex items-center gap-2.5 sm:gap-3 z-30 max-w-[96vw] overflow-x-auto">
+    <!-- 6 Modern Warm Holiday Pastel Sticky Swatches -->
+    <div class="flex items-center gap-1.5 shrink-0" title="คลิกเพื่อแปะโพสต์อิทลงหน้าปัจจุบัน">
+      <span class="text-xs font-semibold text-[#261914] hidden md:inline mr-0.5">แปะโน้ต:</span>
+      <button onclick="spawnColorNote('cream')" class="w-7 h-7 rounded-full bg-[#FFF6DC] border border-[#C89548] hover:scale-110 transition-transform" title="Champagne Cream"></button>
+      <button onclick="spawnColorNote('blush')" class="w-7 h-7 rounded-full bg-[#FFE4E8] border border-[#C89548] hover:scale-110 transition-transform" title="Blush Rose"></button>
+      <button onclick="spawnColorNote('sage')"  class="w-7 h-7 rounded-full bg-[#E3F5EC] border border-[#C89548] hover:scale-110 transition-transform" title="Soft Sage"></button>
+      <button onclick="spawnColorNote('peach')" class="w-7 h-7 rounded-full bg-[#FFEBD9] border border-[#C89548] hover:scale-110 transition-transform" title="Warm Peach"></button>
+      <button onclick="spawnColorNote('frost')" class="w-7 h-7 rounded-full bg-[#E3F2FD] border border-[#C89548] hover:scale-110 transition-transform" title="Frost Blue"></button>
+      <button onclick="spawnColorNote('lilac')" class="w-7 h-7 rounded-full bg-[#F1E8FF] border border-[#C89548] hover:scale-110 transition-transform" title="Velvet Lilac"></button>
+    </div>
+
+    <div class="w-px h-5 bg-[#E5C890] shrink-0"></div>
+
+    <!-- Auto-Arrange -->
+    <button onclick="autoArrangeCurrentBoard()" class="btn-gold-outline text-xs font-semibold px-3.5 py-1.5 rounded-full shrink-0">
+      จัดเรียง ✦
+    </button>
+
+    <!-- Formal Mode Toggle -->
+    <button onclick="toggleFormalMode()" id="style-mode-btn" class="btn-gold-outline text-xs font-semibold px-3 py-1.5 rounded-full shrink-0">
+      โหมดส่งอาจารย์
+    </button>
+
+    <div class="w-px h-5 bg-[#E5C890] shrink-0 hidden sm:block"></div>
+
+    <!-- Zoom Controls -->
+    <div class="hidden sm:flex items-center gap-1 shrink-0 text-[#261914]">
+      <button onclick="changeZoom(-0.1)" class="w-7 h-7 rounded-full hover:bg-[#F6EFE4] font-semibold text-sm">−</button>
+      <span id="zoom-label" class="text-xs font-semibold w-11 text-center">100%</span>
+      <button onclick="changeZoom(0.1)" class="w-7 h-7 rounded-full hover:bg-[#F6EFE4] font-semibold text-sm">+</button>
+      <button onclick="fitBoardToScreen()" class="px-2.5 py-1 rounded-full hover:bg-[#F6EFE4] text-xs font-medium">Auto</button>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE-OVER 15-SECTION WRITING GUIDE (WASHDROP) ==================== -->
+  <aside id="guide-drawer" class="closed fixed top-0 right-0 h-full w-full max-w-md bg-[#FFFDF9] text-[#261914] border-l border-[#E5C890] shadow-2xl z-50 flex flex-col">
+    <div class="gold-accent-bar shrink-0"></div>
+    <div class="px-5 py-4 border-b border-[#E5C890] flex items-center justify-between bg-[#261914] text-[#FFFDF9]">
+      <div>
+        <h2 class="font-semibold text-base flex items-center gap-1.5">
+          <span class="text-[#E7C47F]">✦</span> คู่มือ & ตัวอย่างการเขียน
+        </h2>
+        <p class="text-xs text-[#E7C47F] mt-0.5">กรณีศึกษา: <strong>WashDrop</strong> (แอปรับ-ส่งซักอบรีดถึงหอพัก/คอนโด)</p>
+      </div>
+      <button onclick="toggleGuideDrawer(false)" class="w-8 h-8 rounded-full bg-[#FFFDF9] text-[#261914] font-bold text-xs">✕</button>
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="px-4 py-2.5 border-b border-[#E5C890]/60 flex gap-1.5 bg-[#F6EFE4] shrink-0 overflow-x-auto">
+      <button onclick="filterGuide('all')" id="gfilter-all" class="gfilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#A92638] text-white">ทั้งหมด (15)</button>
+      <button onclick="filterGuide('cp')" id="gfilter-cp" class="gfilter-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-[#261914] border border-[#E5C890]">Customer Profile</button>
+      <button onclick="filterGuide('vp')" id="gfilter-vp" class="gfilter-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-[#261914] border border-[#E5C890]">Value Map</button>
+      <button onclick="filterGuide('bmc')" id="gfilter-bmc" class="gfilter-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-[#261914] border border-[#E5C890]">BMC (9 ช่อง)</button>
+    </div>
+
+    <div id="guide-content" class="flex-1 overflow-y-auto p-4 space-y-3.5"></div>
+  </aside>
+
+  <!-- ==================== MODALS (NO backdrop-filter) ==================== -->
+  <!-- Welcome Modal -->
+  <div id="welcome-modal" class="fixed inset-0 bg-[#1D110C]/75 z-[80] flex items-center justify-center p-4">
+    <div class="glam-card rounded-3xl max-w-md w-full overflow-hidden text-[#261914]">
+      <div class="gold-accent-bar"></div>
+      <div class="p-6 sm:p-7">
+        <div class="inline-flex items-center gap-1.5 bg-[#F6EFE4] text-[#7A5E42] border border-[#E5C890] rounded-full px-3 py-0.5 text-[11px] font-semibold mb-3">
+          <span>✦</span> Modern Warm Holiday Edition
+        </div>
+        <h2 class="font-brand italic font-bold text-2xl text-[#261914] leading-snug">
+          Noel Studio <span class="text-[#C89548] not-italic">✦</span>
+        </h2>
+        <p class="text-xs text-[#7A5E42] mt-1 mb-5">ตั้งชื่อเล่น เลือกอวาตาร์ และรหัสห้องเพื่อทำงานกลุ่มใบงาน A3 ร่วมกันแบบเรียลไทม์</p>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#261914] mb-1.5">ชื่อเล่นของคุณ <span class="text-[#A92638]">*</span></label>
+            <input id="welcome-name-input" type="text" maxlength="20" placeholder="เช่น แพรวา, มายด์, เมฆ..."
+              class="w-full border border-[#E5C890] focus:border-[#C89548] rounded-xl px-4 py-2.5 text-sm outline-none bg-white font-medium" />
+            <p id="welcome-name-error" class="hidden text-[11px] font-semibold text-[#A92638] mt-1">กรุณาพิมพ์ชื่อเล่นก่อนเริ่มทำงาน</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#261914] mb-1.5">เลือกอวาตาร์ประจำตัว</label>
+            <div id="welcome-avatar-grid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#261914] mb-1.5">รหัสห้องทำงานกลุ่ม (ใช้รหัสเดียวกับเพื่อน)</label>
+            <div class="flex gap-2">
+              <input id="welcome-room-input" type="text" maxlength="10" placeholder="เช่น NOEL26"
+                class="flex-1 border border-[#E5C890] rounded-xl px-4 py-2 text-sm uppercase font-semibold tracking-wider outline-none bg-white" />
+              <button type="button" onclick="randomizeWelcomeRoom()" class="btn-gold-outline px-3.5 py-2 rounded-xl text-xs font-semibold">
+                สุ่มรหัส
+              </button>
+            </div>
+          </div>
+
+          <button type="button" onclick="completeWelcomeSetup()" class="w-full btn-cranberry text-sm font-semibold py-3 rounded-full mt-2">
+            เริ่มทำงาน ✦
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Room Switch Modal -->
+  <div id="room-modal" class="hidden fixed inset-0 bg-[#1D110C]/75 z-50 flex items-center justify-center p-4">
+    <div class="glam-card rounded-3xl max-w-md w-full overflow-hidden text-[#261914]">
+      <div class="gold-accent-bar"></div>
+      <div class="p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-semibold text-[#261914]">จัดการห้องทำงานกลุ่ม</h3>
+          <button onclick="closeModal('room-modal')" class="w-7 h-7 rounded-full bg-[#F6EFE4] text-xs font-bold">✕</button>
+        </div>
+        <p class="text-xs text-[#7A5E42] mb-4 leading-relaxed">แชร์รหัสห้องหรือลิงก์ให้เพื่อนในกลุ่ม 6–7 คน เพื่อเข้ามาแปะโพสต์อิทและกรอกรายชื่อพร้อมกัน</p>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#261914] mb-1.5">เข้าร่วมห้องเพื่อน (กรอกรหัสห้อง)</label>
+            <div class="flex gap-2">
+              <input id="join-room-input" type="text" placeholder="เช่น NOEL26" class="flex-1 border border-[#E5C890] rounded-xl px-4 py-2 text-sm uppercase font-semibold tracking-wider outline-none bg-white" />
+              <button onclick="joinRoomFromInput()" class="btn-pine text-sm font-medium px-5 py-2 rounded-xl">เข้าห้อง</button>
+            </div>
+          </div>
+          <div class="text-center text-xs text-[#7A5E42]">— หรือ —</div>
+          <button onclick="createNewRoom()" class="w-full btn-gold-outline text-sm font-semibold py-2.5 rounded-full">
+            ✦ สร้างห้องใหม่ (สุ่มรหัสห้อง)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Edit Modal -->
+  <div id="profile-modal" class="hidden fixed inset-0 bg-[#1D110C]/75 z-50 flex items-center justify-center p-4">
+    <div class="glam-card rounded-3xl max-w-sm w-full overflow-hidden text-[#261914]">
+      <div class="gold-accent-bar"></div>
+      <div class="p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold text-[#261914]">ตั้งค่าโปรไฟล์ของคุณ</h3>
+          <button onclick="closeModal('profile-modal')" class="w-7 h-7 rounded-full bg-[#F6EFE4] text-xs font-bold">✕</button>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#261914] mb-2">เลือกอวาตาร์</label>
+            <div id="avatar-picker-grid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#261914] mb-1.5">ชื่อเล่น</label>
+            <input id="nickname-input" type="text" maxlength="20" class="w-full border border-[#E5C890] rounded-xl px-4 py-2 text-sm outline-none bg-white font-medium" />
+          </div>
+          <button onclick="saveProfileSettings()" class="w-full btn-cranberry text-sm font-semibold py-2.5 rounded-full">บันทึกโปรไฟล์ ✦</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Loading Overlay -->
+  <div id="export-loading" class="hidden fixed inset-0 bg-[#1D110C]/75 z-[100] flex items-center justify-center p-4">
+    <div class="glam-card rounded-3xl p-6 flex flex-col items-center gap-3 max-w-xs w-full text-center text-[#261914]">
+      <div class="text-2xl text-[#C89548]">✦</div>
+      <div id="export-loading-text" class="text-sm font-semibold">กำลังสร้างไฟล์ PDF ขนาด A3...</div>
+      <div class="text-xs text-[#7A5E42]">รอสักครู่ กำลังจัดความละเอียดสูงพร้อมส่ง</div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-[#261914] text-[#FFFDF9] border border-[#C89548] text-xs sm:text-sm font-medium px-5 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-[95]"></div>
+
+  <!-- ==================== APPLICATION SCRIPT (ZERO-LAG ARCHITECTURE) ==================== -->
+  <script>
+    // ==================== 1. CONFIG & CONSTANTS ====================
+    const firebaseConfig = {
+      databaseURL: "https://canvas-a48fd-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    };
+
+    const STICKY_COLORS = [
+      { id: 'cream', name: 'Champagne Cream', bg: '#FFF6DC' },
+      { id: 'blush', name: 'Blush Rose',      bg: '#FFE4E8' },
+      { id: 'sage',  name: 'Soft Sage',       bg: '#E3F5EC' },
+      { id: 'peach', name: 'Warm Peach',      bg: '#FFEBD9' },
+      { id: 'frost', name: 'Frost Blue',      bg: '#E3F2FD' },
+      { id: 'lilac', name: 'Velvet Lilac',    bg: '#F1E8FF' }
+    ];
+
+    const STICKERS = ['', '✦', '🎀', '🎄', '🥂', '⭐', '💡'];
+    const AVATARS  = ['✨', '🦌', '🧸', '🎀', '🥂', '🎄', '❄️', '🐱'];
+
+    const ZONE_BOUNDS = {
+      cp_gain: { xMin: 380, xMax: 740, yMin: 175, yMax: 325 },
+      cp_pain: { xMin: 365, xMax: 730, yMin: 565, yMax: 685 },
+      cp_jobs: { xMin: 790, xMax: 925, yMin: 225, yMax: 575 },
+
+      vp_products:       { xMin: 350, xMax: 500, yMin: 205, yMax: 560 },
+      vp_gain_creators:  { xMin: 640, xMax: 910, yMin: 175, yMax: 320 },
+      vp_pain_relievers: { xMin: 640, xMax: 910, yMin: 465, yMax: 620 },
+
+      bmc_kp:   { xMin: 48,   xMax: 165,  yMin: 165, yMax: 495 },
+      bmc_ka:   { xMin: 310,  xMax: 430,  yMin: 165, yMax: 295 },
+      bmc_kr:   { xMin: 310,  xMax: 430,  yMin: 405, yMax: 525 },
+      bmc_vp:   { xMin: 575,  xMax: 695,  yMin: 165, yMax: 495 },
+      bmc_cr:   { xMin: 840,  xMax: 960,  yMin: 165, yMax: 295 },
+      bmc_ch:   { xMin: 840,  xMax: 960,  yMin: 405, yMax: 525 },
+      bmc_cs:   { xMin: 1105, xMax: 1210, yMin: 165, yMax: 495 },
+      bmc_cost: { xMin: 48,   xMax: 550,  yMin: 645, yMax: 735 },
+      bmc_rev:  { xMin: 715,  xMax: 1210, yMin: 645, yMax: 735 }
+    };
+
+    // 15-Section Writing Guide (Case Study: WashDrop)
+    const GUIDE_DATA = [
+      {
+        id: 'cp_jobs', board: 'cp', title: "1. Customers/ Users' Jobs",
+        meaning: "งาน ภารกิจ หรือสิ่งที่ลูกค้าต้องการทำให้สำเร็จในชีวิตประจำวัน แบ่งเป็น Functional (งานจริง), Emotional (ความรู้สึก), Social (ภาพลักษณ์)",
+        questions: "ลูกค้าพยายามทำอะไรให้เสร็จ? อยากรู้สึกแบบไหน? อยากให้คนรอบข้างมองตัวเองยังไง?",
+        examples: [
+          "Functional: ซัก-อบ-พับเสื้อผ้าประจำสัปดาห์ให้สะอาดพร้อมใส่โดยไม่เสียเวลาครึ่งวัน",
+          "Emotional: อยากพักผ่อนหรืออ่านหนังสือสอบแบบสบายใจ ไม่ต้องแบกตะกร้าผ้าลงใต้หอ",
+          "Social: อยากดูเป็นคนสะอาดสะอ้าน เสื้อผ้าหอมเรียบเวลาไปเรียนหรือทำงาน"
+        ],
+        tip: "อย่าเพิ่งใส่ชื่อสินค้าหรือแอปของเราลงช่องนี้ ให้เขียนเฉพาะ 'สิ่งที่ลูกค้าอยากทำ' เท่านั้น"
+      },
+      {
+        id: 'cp_pain', board: 'cp', title: "2. Customers/ Users Pain",
+        meaning: "ปัญหา ความหงุดหงิด อุปสรรค ความเสี่ยง หรือสิ่งที่ทำให้เสียเวลา/เสียเงินจากวิธีเดิมๆ (Meet needs + Functionality)",
+        questions: "อะไรที่ทำให้ลูกค้าหัวเสียที่สุด? มีขั้นตอนไหนที่ยุ่งยาก เสียเวลา หรือกลัวจะพลาด?",
+        examples: [
+          "เครื่องซักผ้าหยอดเหรียญใต้หอเต็มตลอดช่วงเย็นกับวันอาทิตย์ ต้องเดินลงไปเช็กหลายรอบ",
+          "หน้าฝนตากผ้าที่ระเบียงไม่แห้ง แถมมีกลิ่นอับชื้นติดเสื้อ",
+          "ส่งร้านซักรีดแล้วต้องรีบไปรับก่อนร้านปิด บางครั้งผ้าสลับหรือถุงเท้าหาย"
+        ],
+        tip: "Pain คือ 'ความเจ็บปวดของลูกค้า' ไม่ใช่ 'การที่ยังไม่มีสินค้าของเรา'"
+      },
+      {
+        id: 'cp_gain', board: 'cp', title: "3. Customers/ Users Gain",
+        meaning: "ผลลัพธ์ที่ดีเกินคาด ความประทับใจ หรือคุณค่าเพิ่มที่ทำให้ลูกค้ายิ้มได้ (Value added / Beyond expectation)",
+        questions: "อะไรที่จะทำให้ลูกค้าว้าว? มีอะไรที่ช่วยประหยัดเวลา เงิน หรือสร้างความสุขเพิ่มขึ้นได้บ้าง?",
+        examples: [
+          "กดเรียกให้มารับผ้าหน้าห้อง/ตู้ใต้หอได้ตลอด 24 ชม. แล้วได้ผ้าอบหอมพับเรียบคืนในวันถัดไป",
+          "เช็กสถานะในแอปได้ว่าผ้าถึงขั้นตอนไหนแล้ว และเลือกกลิ่นน้ำยาปรับผ้านุ่มเองได้",
+          "มีแพ็กเกจรายเดือนราคานักศึกษา คุมงบง่ายและคุ้มกว่ารายครั้ง"
+        ],
+        tip: "Gain ต้องแสดงให้เห็น 'ผลลัพธ์เชิงบวก' ที่เหนือกว่าแค่การแก้ปัญหาพื้นฐาน"
+      },
+      {
+        id: 'vp_products', board: 'vp', title: "4. Products and Services",
+        meaning: "รายการสินค้า บริการ หรือฟีเจอร์ทั้งหมดที่เรานำเสนอให้ลูกค้าใช้งานจริง",
+        questions: "เราขายอะไรให้ลูกค้าบ้าง? มีบริการหลัก บริการเสริม หรือแพ็กเกจแบบไหน?",
+        examples: [
+          "แอปพลิเคชัน WashDrop สำหรับเรียกรับ-ส่งซักอบรีดถึงหอพักและคอนโด",
+          "บริการซัก-อบ-พับ (คิดตามถุง) และซัก-อบ-รีด (รายชิ้น) ส่งคืนไวใน 24 ชม.",
+          "แพ็กเกจสมาชิก WashDrop Monthly Pass (ซัก 4 ครั้ง/เดือน)"
+        ],
+        tip: "ระบุเป็นชื่อบริการหรือฟีเจอร์ที่จับต้องได้ชัดเจน ไม่ใช่คำโฆษณาลอยๆ"
+      },
+      {
+        id: 'vp_pain_relievers', board: 'vp', title: "5. Pain Relievers",
+        meaning: "วิธีที่สินค้า/บริการของเราเข้าไปช่วยลด กำจัด หรือบรรเทาปัญหา (Pain) ของลูกค้า",
+        questions: "ฟีเจอร์ไหนของเราที่แก้ความหงุดหงิดของลูกค้าได้ตรงจุด? ช่วยประหยัดเวลาหรือลดความเสี่ยงยังไง?",
+        examples: [
+          "บริการรับ-ส่งถึงหน้าหอ/ตู้ล็อกเกอร์ 24 ชม. ไม่ต้องรอคิวเครื่องซักและไม่ต้องกังวลเวลาร้านปิด",
+          "อบด้วยเครื่องอบลมร้อนมาตรฐาน ผ้าแห้งสนิทหอมฟุ้งแม้ฝนตกหนัก",
+          "ติดแท็กบาร์โค้ดแยกถุงทุกออเดอร์ รับประกันผ้าไม่สลับไม่หาย พร้อมเคลมฟรี"
+        ],
+        tip: "เช็กให้ดีว่า Pain Reliever ทุกข้อจับคู่กับ Pain ที่เขียนไว้ในแผ่นที่ 1 ได้จริง"
+      },
+      {
+        id: 'vp_gain_creators', board: 'vp', title: "6. Gain Creators",
+        meaning: "วิธีที่สินค้า/บริการของเราสร้างผลลัพธ์ที่ดีเกินคาด (Gain) และสร้างความประทับใจให้ลูกค้า",
+        questions: "เราทำอะไรเพิ่มเพื่อให้ลูกค้าได้ประสบการณ์ที่เหนือความคาดหมายและอยากบอกต่อ?",
+        examples: [
+          "ระบบ Real-time Tracking แจ้งเตือนทุกสเต็ป พร้อมแจ้งเวลาส่งคืนที่แม่นยำ",
+          "ฟีเจอร์เลือกกลิ่นน้ำยาปรับผ้านุ่มและสูตรอ่อนโยนสำหรับผิวแพ้ง่ายได้เองในแอป",
+          "ระบบสะสมแต้มทุกออเดอร์ แลกส่วนลดหรือซักผ้านวมฟรี"
+        ],
+        tip: "เน้นจุดขายที่ทำให้ลูกค้า 'ว้าว' และเลือกเราเหนือกว่าคู่แข่ง"
+      },
+      {
+        id: 'bmc_cs', board: 'bmc', title: "7. Customer Segments (กลุ่มลูกค้าเป้าหมาย)",
+        meaning: "กลุ่มคนหรือองค์กรที่เราตั้งใจสร้างคุณค่าและให้บริการ",
+        questions: "ใครคือลูกค้าหลักของเรา? อายุ อาชีพ ไลฟ์สไตล์ และที่อยู่อาศัยเป็นอย่างไร?",
+        examples: [
+          "นักศึกษามหาวิทยาลัยที่พักหอพัก/คอนโดรอบมหาลัย อายุ 18–23 ปี",
+          "วัยทำงานรุ่นใหม่ (First Jobber) ที่อยู่คอนโดและไม่มีเวลาซักรีดเอง อายุ 24–35 ปี"
+        ],
+        tip: "ห้ามเขียนกว้างๆ ว่า 'คนทั่วไป / ทุกคน' เพราะจะออกแบบการตลาดไม่ตรงจุด"
+      },
+      {
+        id: 'bmc_vp', board: 'bmc', title: "8. Value Propositions (คุณค่าที่ส่งมอบ)",
+        meaning: "เหตุผลสำคัญที่ทำให้ลูกค้าเลือกซื้อสินค้าหรือใช้บริการของเราแทนคู่แข่ง",
+        questions: "ลูกค้าได้ประโยชน์อะไรที่โดดเด่นที่สุดจากเรา? เราแก้ปัญหาอะไรให้เขาได้ดีกว่าที่อื่น?",
+        examples: [
+          "บริการรับ-ส่งซักอบพับถึงหอพัก/คอนโด 24 ชม. ไม่ต้องรอคิว ไม่ต้องตากผ้า ส่งคืนใน 24 ชม.",
+          "ติดตามสถานะได้แบบเรียลไทม์ แยกถุงซักสะอาดปลอดภัย มีประกันผ้าหาย"
+        ],
+        tip: "สรุปจากแผ่น Value Map ให้สั้น กระชับ และเขียนในมุม 'ประโยชน์ที่ลูกค้าได้รับ'"
+      },
+      {
+        id: 'bmc_ch', board: 'bmc', title: "9. Channels (ช่องทางการเข้าถึง)",
+        meaning: "ช่องทางที่ทำให้ลูกค้ารู้จัก สั่งซื้อ ชำระเงิน และรับมอบสินค้า/บริการของเรา",
+        questions: "ลูกค้าจะเห็นเราจากที่ไหน? กดสั่งซื้อทางไหน? และรับบริการผ่านช่องทางใด?",
+        examples: [
+          "แอปพลิเคชัน WashDrop, LINE OA และจุด Drop-off ใต้หอพัก/คอนโด",
+          "ป้ายโฆษณาในลิฟต์หอพัก และคอนเทนต์ TikTok/IG ยิงรอบมหาวิทยาลัย"
+        ],
+        tip: "อย่าสลับกับ Customer Relationships! Channels คือ 'ช่องทาง/พื้นที่' ที่เชื่อมต่อกับลูกค้า"
+      },
+      {
+        id: 'bmc_cr', board: 'bmc', title: "10. Customer Relationships (ความสัมพันธ์กับลูกค้า)",
+        meaning: "วิธีการดูแล สื่อสาร และรักษาลูกค้าให้ประทับใจจนกลับมาใช้ซ้ำอย่างต่อเนื่อง",
+        questions: "เราจะมัดใจลูกค้าให้อยู่กับเรานานๆ ยังไง? มีระบบสมาชิกหรือบริการหลังการขายแบบไหน?",
+        examples: [
+          "ระบบสะสมแต้มสมาชิก (Loyalty) และแพ็กเกจรายเดือนสุดคุ้ม",
+          "แอดมินตอบแชทไวใน LINE OA พร้อมเคลมฟรีทันทีหากผ้าชำรุด",
+          "โปรแกรมชวนเพื่อน (Referral) แจกโค้ดซักฟรีทั้งคนชวนและเพื่อน"
+        ],
+        tip: "Relationships คือ 'วิธีดูแลให้รักและใช้ซ้ำ' ไม่ใช่แค่การใส่ชื่อโซเชียลมีเดีย"
+      },
+      {
+        id: 'bmc_rev', board: 'bmc', title: "11. Revenue Streams (กระแสรายได้)",
+        meaning: "แหล่งที่มาของเงินและรูปแบบการคิดราคาที่ธุรกิจได้รับจากลูกค้า",
+        questions: "ลูกค้าจ่ายเงินให้เราด้วยวิธีไหน? รายครั้ง รายเดือน หรือมีค่าบริการเสริมอะไรบ้าง?",
+        examples: [
+          "ค่าบริการซัก-อบ-พับแบบรายครั้ง (Pay-per-use คิดตามขนาดถุง)",
+          "ค่าสมาชิกรายเดือน (Subscription) สำหรับลูกค้าประจำ",
+          "ค่าบริการเสริม เช่น ซักด่วน 6 ชม., ซักผ้านวม หรือน้ำยาสูตรพิเศษ"
+        ],
+        tip: "ระบุโมเดลการคิดเงินให้ชัด อย่าเขียนสั้นๆ แค่ 'รายได้จากการขาย'"
+      },
+      {
+        id: 'bmc_kr', board: 'bmc', title: "12. Key Resources (ทรัพยากรหลัก)",
+        meaning: "สินทรัพย์สำคัญที่สุดที่ธุรกิจขาดไม่ได้เพื่อให้สร้างและส่งมอบคุณค่าได้จริง",
+        questions: "ต้องมีเทคโนโลยี คน อุปกรณ์ หรือสินทรัพย์อะไรบ้างที่ทำให้ธุรกิจวิ่งได้?",
+        examples: [
+          "แพลตฟอร์มแอปพลิเคชัน WashDrop และระบบติดตามออเดอร์",
+          "ทีมไรเดอร์รับ-ส่งผ้าตามรอบ และพนักงาน QC ตรวจคุณภาพ",
+          "ถุงผ้าบาร์โค้ดมาตรฐานและฐานข้อมูลลูกค้า"
+        ],
+        tip: "ใส่เฉพาะของที่ 'ขาดไม่ได้จริงๆ' ไม่ต้องใส่ของทั่วไปอย่างโต๊ะ เก้าอี้ ปากกา"
+      },
+      {
+        id: 'bmc_ka', board: 'bmc', title: "13. Key Activities (กิจกรรมหลัก)",
+        meaning: "งานหลักที่ทีมต้องลงมือทำอย่างต่อเนื่องเพื่อให้โมเดลธุรกิจเดินหน้าได้",
+        questions: "ในแต่ละวัน/สัปดาห์ เราต้องลงมือทำกิจกรรมอะไรบ้างเพื่อส่งมอบบริการให้สำเร็จ?",
+        examples: [
+          "พัฒนาและดูแลระบบแอปพลิเคชันให้เสถียรตลอด 24 ชม.",
+          "บริหารรอบรถรับ-ส่งผ้าจากหอพักไปยังศูนย์ซักให้ตรงเวลาภายใน 24 ชม.",
+          "ควบคุมมาตรฐานความสะอาดของร้านพาร์ตเนอร์และทำคอนเทนต์การตลาด"
+        ],
+        tip: "ขึ้นต้นด้วย 'คำกริยา (Verb)' เช่น พัฒนา, บริหาร, ควบคุม, โปรโมต"
+      },
+      {
+        id: 'bmc_kp', board: 'bmc', title: "14. Key Partnerships (พันธมิตรหลัก)",
+        meaning: "คู่ค้า ซัพพลายเออร์ หรือองค์กรภายนอกที่มาร่วมมือเพื่อช่วยลดต้นทุนหรือขยายตลาด",
+        questions: "ใครคือพันธมิตรภายนอกที่เราต้องจับมือด้วยเพื่อให้ทำงานได้เร็วและคุ้มขึ้น?",
+        examples: [
+          "นิติบุคคลคอนโดและเจ้าของหอพัก (ช่วยประชาสัมพันธ์และให้จุดวาง Drop-off)",
+          "โรงซัก-อบ-รีดมาตรฐานในพื้นที่ (ช่วยซักโดยเราไม่ต้องลงทุนเครื่องเองทั้งหมด)",
+          "ผู้ผลิตน้ำยาซักผ้า/ปรับผ้านุ่ม และผู้ให้บริการระบบชำระเงิน (PromptPay)"
+        ],
+        tip: "พันธมิตรคือคู่ค้าภายนอก ไม่ใช่พนักงานประจำในบริษัทเรา"
+      },
+      {
+        id: 'bmc_cost', board: 'bmc', title: "15. Cost Structure (โครงสร้างต้นทุน)",
+        meaning: "รายจ่ายหลักทั้งหมดที่เกิดขึ้นจากการดำเนินธุรกิจ ทั้งต้นทุนคงที่และต้นทุนผันแปร",
+        questions: "เงินของเราจะถูกจ่ายไปกับอะไรบ้าง? สอดคล้องกับ Key Resources และ Key Activities หรือยัง?",
+        examples: [
+          "ค่าพัฒนาและดูแลเซิร์ฟเวอร์แอปพลิเคชัน และค่าเช่าจุด Drop-off (Fixed Cost)",
+          "ส่วนแบ่งให้ศูนย์ซักพาร์ตเนอร์ และค่าขนส่งไรเดอร์ (Variable Cost)",
+          "งบการตลาดออนไลน์และโค้ดส่วนลดสำหรับลูกค้าใหม่"
+        ],
+        tip: "เช็กให้ครบว่าทุกอย่างที่เขียนใน Key Resources และ Key Activities มีต้นทุนมารองรับในช่องนี้แล้ว"
+      }
+    ];
+
+    // ==================== 2. APP STATE ====================
+    let rtdb = null;
+    let roomCode = '';
+    let activeBoard = 'cp';
+    let currentScale = 1;
+    let isFormalMode = false;
+    let maxZIndex = 20;
+
+    let myClientId = 'c_' + Math.random().toString(36).slice(2, 10);
+    let myAvatar = AVATARS[0];
+    let nickname = 'เพื่อนในกลุ่ม';
+    let welcomeSelectedAvatar = AVATARS[0];
+
+    let notesMap = {};
+    let membersObj = { slot_1: '', slot_2: '', slot_3: '', slot_4: '', slot_5: '', slot_6: '', slot_7: '' };
+    let bmcMetaObj = { designedFor: '', designedBy: '', date: '', version: '1.0' };
+    let presenceMap = {};
+
+    let notesRef = null, membersRef = null, bmcMetaRef = null, presenceColRef = null, myPresenceRef = null;
+
+    // ==================== 3. FIREBASE REALTIME DATABASE + LOCAL FALLBACK ====================
+    function initFirebase() {
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        rtdb = firebase.database();
+
+        rtdb.ref('.info/connected').on('value', (snap) => {
+          if (snap.val() === true) {
+            setSyncStatus('online', '🟢 ออนไลน์');
+            if (roomCode) registerPresence();
+          } else {
+            setSyncStatus('offline', '🟡 โหมดออฟไลน์');
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        setSyncStatus('offline', '🟡 โหมดออฟไลน์');
+      }
+    }
+
+    function setSyncStatus(type, label) {
+      const el = document.getElementById('sync-status');
+      if (!el) return;
+      el.innerHTML = `<span>${label}</span>`;
+      el.className = type === 'online'
+        ? 'text-[11px] font-semibold text-[#1E4D3B] flex items-center gap-1'
+        : 'text-[11px] font-semibold text-[#B45309] flex items-center gap-1';
+    }
+
+    function saveLocalFallback() {
+      if (!roomCode) return;
+      try {
+        localStorage.setItem('noel_studio_room_' + roomCode, JSON.stringify({
+          notes: notesMap,
+          members: membersObj,
+          bmcMeta: bmcMetaObj
+        }));
+      } catch (e) {}
+    }
+
+    function loadLocalFallback(code) {
+      try {
+        const raw = localStorage.getItem('noel_studio_room_' + code);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.notes) notesMap = parsed.notes;
+        if (parsed.members) membersObj = { ...membersObj, ...parsed.members };
+        if (parsed.bmcMeta) bmcMetaObj = { ...bmcMetaObj, ...parsed.bmcMeta };
+      } catch (e) {}
+    }
+
+    function detachRoomListeners() {
+      if (notesRef) notesRef.off();
+      if (membersRef) membersRef.off();
+      if (bmcMetaRef) bmcMetaRef.off();
+      if (presenceColRef) presenceColRef.off();
+      if (myPresenceRef) {
+        try { myPresenceRef.remove(); } catch (e) {}
+      }
+    }
+
+    function registerPresence() {
+      if (!rtdb || !roomCode) return;
+      myPresenceRef = rtdb.ref(`rooms/${roomCode}/presence/${myClientId}`);
+      myPresenceRef.onDisconnect().remove();
+      myPresenceRef.set({
+        name: nickname,
+        avatar: myAvatar,
+        sheet: activeBoard,
+        lastSeen: Date.now()
+      }).catch(() => {});
+    }
+
+    function connectToRoom(code) {
+      detachRoomListeners();
+      roomCode = code;
+      document.getElementById('room-code-display').textContent = roomCode;
+      setRoomInURL(roomCode);
+
+      notesMap = {};
+      membersObj = { slot_1: '', slot_2: '', slot_3: '', slot_4: '', slot_5: '', slot_6: '', slot_7: '' };
+      bmcMetaObj = { designedFor: '', designedBy: '', date: '', version: '1.0' };
+      presenceMap = {};
+      ['cp', 'vp', 'bmc'].forEach((b) => {
+        const layer = document.getElementById('notes-layer-' + b);
+        if (layer) layer.innerHTML = '';
+      });
+
+      loadLocalFallback(roomCode);
+      Object.values(notesMap).forEach((n) => syncNoteElement(n));
+      renderMembersInputs();
+      renderBmcMetaInputs();
+      renderOnlineAvatars();
+
+      if (!rtdb) {
+        setSyncStatus('offline', '🟡 โหมดออฟไลน์');
+        return;
+      }
+
+      const handlePermError = () => setSyncStatus('offline', '🟡 โหมดออฟไลน์');
+
+      // 1. Granular Per-Note Sync
+      notesRef = rtdb.ref(`rooms/${roomCode}/notes`);
+      notesRef.on('child_added', (snap) => {
+        const note = snap.val();
+        if (!note || !note.id) return;
+        notesMap[note.id] = note;
+        if ((note.zIndex || 0) > maxZIndex) maxZIndex = note.zIndex;
+        syncNoteElement(note);
+        saveLocalFallback();
+      }, handlePermError);
+
+      notesRef.on('child_changed', (snap) => {
+        const note = snap.val();
+        if (!note || !note.id) return;
+        notesMap[note.id] = note;
+        if ((note.zIndex || 0) > maxZIndex) maxZIndex = note.zIndex;
+        syncNoteElement(note);
+        saveLocalFallback();
+      }, handlePermError);
+
+      notesRef.on('child_removed', (snap) => {
+        delete notesMap[snap.key];
+        removeNoteElement(snap.key);
+        saveLocalFallback();
+      }, handlePermError);
+
+      // 2. Members 1-7 Sync (Strict per-slot isolation: slot_1 .. slot_7)
+      membersRef = rtdb.ref(`rooms/${roomCode}/members`);
+      membersRef.on('value', (snap) => {
+        const data = snap.val() || {};
+        for (let i = 1; i <= 7; i++) {
+          const val = (data && typeof data['slot_' + i] === 'string') ? data['slot_' + i] : '';
+          membersObj['slot_' + i] = val;
+          document.querySelectorAll(`input.member-input[data-member-slot="${i}"]`).forEach((el) => {
+            if (el !== document.activeElement) {
+              el.value = val;
+            }
+          });
+        }
+        saveLocalFallback();
+      }, handlePermError);
+
+      // 3. BMC Header Metadata Sync
+      bmcMetaRef = rtdb.ref(`rooms/${roomCode}/bmcMeta`);
+      bmcMetaRef.on('value', (snap) => {
+        const val = snap.val();
+        if (val) {
+          bmcMetaObj = { ...bmcMetaObj, ...val };
+          renderBmcMetaInputs();
+          saveLocalFallback();
+        }
+      }, handlePermError);
+
+      // 4. Online Presence
+      registerPresence();
+      presenceColRef = rtdb.ref(`rooms/${roomCode}/presence`);
+      presenceColRef.on('value', (snap) => {
+        presenceMap = snap.val() || {};
+        renderOnlineAvatars();
+      }, () => {});
+    }
+
+    function writeNoteToDB(note) {
+      notesMap[note.id] = note;
+      saveLocalFallback();
+      if (rtdb && roomCode) {
+        rtdb.ref(`rooms/${roomCode}/notes/${note.id}`).set(note).catch(() => {
+          setSyncStatus('offline', '🟡 โหมดออฟไลน์');
+        });
+      }
+    }
+
+    function deleteNoteFromDB(noteId) {
+      delete notesMap[noteId];
+      removeNoteElement(noteId);
+      saveLocalFallback();
+      if (rtdb && roomCode) {
+        rtdb.ref(`rooms/${roomCode}/notes/${noteId}`).remove().catch(() => {});
+      }
+    }
+
+    // ==================== 4. 60FPS GPU-ACCELERATED STICKY NOTES ====================
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function getNoteDimensions(size) {
+      return size === 'm' ? { w: 222, h: 162 } : { w: 168, h: 126 };
+    }
+
+    function detectZoneFromPixels(sheet, x, y) {
+      const candidates = Object.entries(ZONE_BOUNDS).filter(([k]) => k.startsWith(sheet + '_'));
+      let bestZone = candidates[0]?.[0] || '';
+      let bestDist = Infinity;
+      candidates.forEach(([z, b]) => {
+        const cx = (b.xMin + b.xMax) / 2;
+        const cy = (b.yMin + b.yMax) / 2;
+        const dist = Math.hypot(x - cx, y - cy);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestZone = z;
+        }
+      });
+      return bestZone;
+    }
+
+    window.addStickyNote = function(sheet, zone, forcedColor) {
+      const b = ZONE_BOUNDS[zone] || { xMin: 560, xMax: 760, yMin: 360, yMax: 520 };
+      const existingCount = Object.values(notesMap).filter(n => n.sheet === sheet && n.zone === zone).length;
+
+      const jitterX = ((existingCount % 3) * 32) + Math.round((Math.random() - 0.5) * 12);
+      const jitterY = (Math.floor(existingCount / 3) * 28) + Math.round((Math.random() - 0.5) * 12);
+      const x = Math.round(clamp(b.xMin + jitterX, 20, 1400 - 180));
+      const y = Math.round(clamp(b.yMin + jitterY, 20, 990 - 140));
+
+      maxZIndex += 1;
+      const colorId = forcedColor || STICKY_COLORS[existingCount % STICKY_COLORS.length].id;
+
+      const note = {
+        id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        sheet,
+        zone,
+        x,
+        y,
+        text: '',
+        color: colorId,
+        size: 's',
+        sticker: '',
+        authorName: nickname,
+        authorAvatar: myAvatar,
+        zIndex: maxZIndex,
+        updatedAt: Date.now()
+      };
+
+      syncNoteElement(note);
+      writeNoteToDB(note);
+
+      const el = document.querySelector(`.sticky-note[data-note-id="${note.id}"]`);
+      if (el) {
+        const ta = el.querySelector('.note-textarea');
+        if (ta) ta.focus();
+      }
+    };
+
+    window.spawnColorNote = function(colorId) {
+      const defaultZones = { cp: 'cp_jobs', vp: 'vp_products', bmc: 'bmc_vp' };
+      window.addStickyNote(activeBoard, defaultZones[activeBoard], colorId);
+    };
+
+    function removeNoteElement(noteId) {
+      const el = document.querySelector(`.sticky-note[data-note-id="${noteId}"]`);
+      if (el) el.remove();
+    }
+
+    function syncNoteElement(note) {
+      const layer = document.getElementById('notes-layer-' + note.sheet);
+      if (!layer) return;
+
+      let el = document.querySelector(`.sticky-note[data-note-id="${note.id}"]`);
+      if (!el) {
+        el = buildNoteElement(note);
+        layer.appendChild(el);
+      } else {
+        if (el.parentElement !== layer) layer.appendChild(el);
+        patchNoteElement(el, note);
+      }
+    }
+
+    function buildNoteElement(note) {
+      const el = document.createElement('div');
+      el.className = `sticky-note pointer-events-auto size-${note.size || 's'}`;
+      el.dataset.noteId = note.id;
+
+      // 1. Dedicated Top Drag Handle (.note-header)
+      const header = document.createElement('div');
+      header.className = 'note-header';
+
+      const foil = document.createElement('div');
+      foil.className = 'gold-foil-strip';
+      header.appendChild(foil);
+
+      const grip = document.createElement('span');
+      grip.className = 'no-export text-[10px] text-[#7A5E42]/65 select-none pl-0.5';
+      grip.textContent = '⋮⋮';
+      header.appendChild(grip);
+
+      const actions = document.createElement('div');
+      actions.className = 'no-export flex items-center gap-0.5';
+      actions.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+      // Sticker cycle
+      const stickerBtn = document.createElement('button');
+      stickerBtn.type = 'button';
+      stickerBtn.className = 'note-mini-btn note-sticker-btn';
+      stickerBtn.title = 'สลับสติ๊กเกอร์';
+      stickerBtn.onclick = (e) => {
+        e.stopPropagation();
+        const cur = notesMap[note.id];
+        if (!cur) return;
+        const idx = STICKERS.indexOf(cur.sticker || '');
+        cur.sticker = STICKERS[(idx + 1) % STICKERS.length];
+        cur.updatedAt = Date.now();
+        patchNoteElement(el, cur);
+        writeNoteToDB(cur);
+      };
+      actions.appendChild(stickerBtn);
+
+      // Size S/M toggle
+      const sizeBtn = document.createElement('button');
+      sizeBtn.type = 'button';
+      sizeBtn.className = 'note-mini-btn note-size-btn';
+      sizeBtn.title = 'สลับขนาด S / M';
+      sizeBtn.onclick = (e) => {
+        e.stopPropagation();
+        const cur = notesMap[note.id];
+        if (!cur) return;
+        cur.size = cur.size === 'm' ? 's' : 'm';
+        cur.updatedAt = Date.now();
+        patchNoteElement(el, cur);
+        writeNoteToDB(cur);
+      };
+      actions.appendChild(sizeBtn);
+
+      // Delete (×)
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'note-mini-btn hover:!bg-[#A92638] hover:!text-white';
+      delBtn.textContent = '×';
+      delBtn.title = 'ลบโน้ต';
+      delBtn.onclick = (e) => {
+        e.stopPropagation();
+        deleteNoteFromDB(note.id);
+      };
+      actions.appendChild(delBtn);
+
+      header.appendChild(actions);
+      el.appendChild(header);
+
+      // 2. Direct-Click Textarea (300ms debounced sync)
+      const textarea = document.createElement('textarea');
+      textarea.className = 'note-textarea';
+      textarea.placeholder = 'พิมพ์ไอเดียตรงนี้...';
+      textarea.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        bringNoteToFront(note.id);
+      });
+
+      let typingDebounce = null;
+      textarea.addEventListener('input', () => {
+        const cur = notesMap[note.id];
+        if (!cur) return;
+        cur.text = textarea.value;
+        cur.updatedAt = Date.now();
+        exportMirror.textContent = textarea.value;
+        clearTimeout(typingDebounce);
+        typingDebounce = setTimeout(() => writeNoteToDB(cur), 300);
+      });
+
+      textarea.addEventListener('blur', () => {
+        clearTimeout(typingDebounce);
+        const cur = notesMap[note.id];
+        if (!cur) return;
+        cur.text = textarea.value;
+        cur.updatedAt = Date.now();
+        exportMirror.textContent = textarea.value;
+        writeNoteToDB(cur);
+      });
+
+      el.appendChild(textarea);
+
+      // 3. Export Mirror Div
+      const exportMirror = document.createElement('div');
+      exportMirror.className = 'note-export-text';
+      el.appendChild(exportMirror);
+
+      // 4. Tiny Author Badge (Bottom-Right)
+      const authorBadge = document.createElement('div');
+      authorBadge.className = 'note-author-badge';
+      el.appendChild(authorBadge);
+
+      // 5. Corner Sticker Badge
+      const stickerBadge = document.createElement('div');
+      stickerBadge.className = 'note-sticker-badge hidden';
+      el.appendChild(stickerBadge);
+
+      // GPU-Accelerated Dragging ONLY on .note-header
+      setupGPUDragging(el, header, note.id);
+
+      patchNoteElement(el, note);
+      return el;
+    }
+
+    function patchNoteElement(el, note) {
+      const colorObj = STICKY_COLORS.find(c => c.id === note.color) || STICKY_COLORS[0];
+      el.style.backgroundColor = colorObj.bg;
+      el.style.zIndex = String(note.zIndex || 20);
+
+      if (!el.classList.contains('is-dragging')) {
+        el.style.left = `${note.x}px`;
+        el.style.top = `${note.y}px`;
+        el.style.transform = 'translate3d(0, 0, 0)';
+      }
+
+      el.classList.toggle('size-m', note.size === 'm');
+      el.classList.toggle('size-s', note.size !== 'm');
+
+      const authorBadge = el.querySelector('.note-author-badge');
+      if (authorBadge) {
+        authorBadge.textContent = `${note.authorAvatar || ''} ${note.authorName || ''}`.trim();
+      }
+
+      const sizeBtn = el.querySelector('.note-size-btn');
+      if (sizeBtn) sizeBtn.textContent = (note.size || 's').toUpperCase();
+
+      const stickerBtn = el.querySelector('.note-sticker-btn');
+      if (stickerBtn) stickerBtn.textContent = note.sticker || '✦';
+
+      const badge = el.querySelector('.note-sticker-badge');
+      if (badge) {
+        if (note.sticker) {
+          badge.textContent = note.sticker;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      // Never overwrite active textarea
+      const ta = el.querySelector('.note-textarea');
+      const mirror = el.querySelector('.note-export-text');
+      if (ta && document.activeElement !== ta) {
+        ta.value = note.text || '';
+      }
+      if (mirror) {
+        mirror.textContent = note.text || '';
+      }
+    }
+
+    function bringNoteToFront(noteId) {
+      const cur = notesMap[noteId];
+      if (!cur) return;
+      maxZIndex += 1;
+      cur.zIndex = maxZIndex;
+      const el = document.querySelector(`.sticky-note[data-note-id="${noteId}"]`);
+      if (el) el.style.zIndex = String(maxZIndex);
+    }
+
+    // 60fps GPU-Accelerated Drag: translate3d during pointermove, commit left/top + Firebase on pointerup
+    function setupGPUDragging(el, header, noteId) {
+      let isDragging = false;
+      let startClientX = 0, startClientY = 0;
+      let startX = 0, startY = 0;
+      let deltaX = 0, deltaY = 0;
+
+      header.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (e.target.closest('button')) return;
+
+        const cur = notesMap[noteId];
+        if (!cur) return;
+
+        e.preventDefault();
+        isDragging = true;
+        bringNoteToFront(noteId);
+
+        startClientX = e.clientX;
+        startClientY = e.clientY;
+        startX = Number(cur.x) || 0;
+        startY = Number(cur.y) || 0;
+        deltaX = 0;
+        deltaY = 0;
+
+        el.classList.add('is-dragging');
+        try { header.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      header.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const cur = notesMap[noteId];
+        if (!cur) return;
+
+        const dims = getNoteDimensions(cur.size);
+        const rawDx = (e.clientX - startClientX) / currentScale;
+        const rawDy = (e.clientY - startClientY) / currentScale;
+
+        const clampedX = clamp(startX + rawDx, 8, 1400 - dims.w - 8);
+        const clampedY = clamp(startY + rawDy, 8, 990 - dims.h - 8);
+
+        deltaX = clampedX - startX;
+        deltaY = clampedY - startY;
+
+        el.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0)`;
+      });
+
+      const endDrag = (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        el.classList.remove('is-dragging');
+        try { header.releasePointerCapture(e.pointerId); } catch (_) {}
+
+        const cur = notesMap[noteId];
+        if (!cur) return;
+
+        const finalX = Math.round(startX + deltaX);
+        const finalY = Math.round(startY + deltaY);
+
+        el.style.transform = 'translate3d(0, 0, 0)';
+        el.style.left = `${finalX}px`;
+        el.style.top = `${finalY}px`;
+
+        if (finalX !== cur.x || finalY !== cur.y) {
+          cur.x = finalX;
+          cur.y = finalY;
+          cur.zone = detectZoneFromPixels(cur.sheet, finalX, finalY);
+          cur.updatedAt = Date.now();
+          writeNoteToDB(cur);
+        }
+      };
+
+      header.addEventListener('pointerup', endDrag);
+      header.addEventListener('pointercancel', endDrag);
+    }
+
+    // ==================== 5. AUTO-ARRANGE, FORMAL MODE, ZOOM ====================
+    window.autoArrangeCurrentBoard = function() {
+      const sheetNotes = Object.values(notesMap).filter(n => n.sheet === activeBoard);
+      if (sheetNotes.length === 0) {
+        showToast('ยังไม่มีโพสต์อิทในหน้านี้ เลือกสีด้านล่างเพื่อแปะได้เลย ✦');
+        return;
+      }
+
+      const byZone = {};
+      sheetNotes.forEach((n) => {
+        const z = n.zone || detectZoneFromPixels(activeBoard, n.x, n.y);
+        if (!byZone[z]) byZone[z] = [];
+        byZone[z].push(n);
+      });
+
+      Object.entries(byZone).forEach(([zone, list]) => {
+        const b = ZONE_BOUNDS[zone] || { xMin: 80, xMax: 1100, yMin: 160, yMax: 720 };
+        const spanX = Math.max(175, b.xMax - b.xMin);
+        const cols = spanX >= 360 ? 3 : spanX >= 200 ? 2 : 1;
+        const gapX = cols > 1 ? Math.min(180, Math.floor(spanX / cols)) : 0;
+        const gapY = 134;
+
+        list.forEach((note, idx) => {
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          const dims = getNoteDimensions(note.size);
+          note.x = Math.round(clamp(b.xMin + col * gapX, 14, 1400 - dims.w - 14));
+          note.y = Math.round(clamp(b.yMin + row * gapY, 14, 990 - dims.h - 14));
+          note.updatedAt = Date.now();
+          syncNoteElement(note);
+          writeNoteToDB(note);
+        });
+      });
+
+      showToast('จัดเรียงโพสต์อิทให้เป็นระเบียบเรียบร้อยแล้ว ✦');
+    };
+
+    window.toggleFormalMode = function() {
+      isFormalMode = !isFormalMode;
+      document.body.classList.toggle('formal-mode', isFormalMode);
+      const btn = document.getElementById('style-mode-btn');
+      btn.textContent = isFormalMode ? 'โหมด Glam ✦' : 'โหมดส่งอาจารย์';
+      showToast(isFormalMode ? 'สลับเป็นโหมดส่งอาจารย์เรียบร้อย' : 'สลับกลับโหมด Noel Studio ✦');
+    };
+
+    window.switchBoard = function(boardId) {
+      activeBoard = boardId;
+      ['cp', 'vp', 'bmc'].forEach((id) => {
+        document.getElementById('board-' + id).classList.toggle('hidden', id !== boardId);
+        const tab = document.getElementById('tab-' + id);
+        if (id === boardId) {
+          tab.className = 'tab-btn px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold transition-colors bg-[#A92638] text-white';
+        } else {
+          tab.className = 'tab-btn px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium transition-colors text-[#261914] hover:bg-white';
+        }
+      });
+      registerPresence();
+      fitBoardToScreen();
+    };
+
+    function applyZoom(scale) {
+      currentScale = Math.max(0.32, Math.min(1.35, Number(scale.toFixed(2))));
+      document.querySelectorAll('.a3-board').forEach((b) => {
+        b.style.transform = `scale(${currentScale})`;
+      });
+      const wrapper = document.getElementById('boards-wrapper');
+      wrapper.style.width = `${Math.round(1400 * currentScale)}px`;
+      wrapper.style.height = `${Math.round(990 * currentScale)}px`;
+      document.getElementById('zoom-label').textContent = `${Math.round(currentScale * 100)}%`;
+    }
+
+    window.changeZoom = (delta) => applyZoom(currentScale + delta);
+    window.fitBoardToScreen = () => {
+      const vp = document.getElementById('workspace-viewport');
+      const availW = Math.max(300, vp.clientWidth - 48);
+      const availH = Math.max(280, vp.clientHeight - 108);
+      const scale = Math.min(availW / 1400, availH / 990, 1);
+      applyZoom(Math.max(0.32, scale));
+    };
+    window.addEventListener('resize', fitBoardToScreen);
+
+    // ==================== 6. MEMBERS (1-7) & BMC META ====================
+    const memberDebounces = {};
+    function renderMembersInputs() {
+      document.querySelectorAll('[data-members-container]').forEach((container) => {
+        if (container.children.length === 0) {
+          const leftCol = document.createElement('div');
+          leftCol.className = 'space-y-1';
+          const rightCol = document.createElement('div');
+          rightCol.className = 'space-y-1';
+
+          for (let i = 1; i <= 7; i++) {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2';
+            row.innerHTML = `
+              <span class="font-semibold text-[#1A1A1A] w-4">${i}.</span>
+              <input type="text" class="member-input flex-1 border-b border-slate-400 focus:border-[#A92638] bg-transparent outline-none py-0.5 text-[#1A1A1A] text-xs"
+                data-member-slot="${i}" placeholder="ชื่อ-นามสกุล สมาชิกคนที่ ${i}" />
+            `;
+            const input = row.querySelector('input.member-input');
+            input.addEventListener('input', (e) => {
+              const slot = e.target.getAttribute('data-member-slot');
+              const val = e.target.value;
+              membersObj['slot_' + slot] = val;
+
+              // Mirror ONLY to the exact same slot number on the other two sheets
+              document.querySelectorAll(`input.member-input[data-member-slot="${slot}"]`).forEach((el) => {
+                if (el !== e.target && el !== document.activeElement) {
+                  el.value = val;
+                }
+              });
+
+              saveLocalFallback();
+              clearTimeout(memberDebounces[slot]);
+              memberDebounces[slot] = setTimeout(() => {
+                if (rtdb && roomCode) {
+                  rtdb.ref(`rooms/${roomCode}/members`).child('slot_' + slot).set(val).catch(() => {});
+                }
+              }, 300);
+            });
+            if (i <= 4) leftCol.appendChild(row);
+            else rightCol.appendChild(row);
+          }
+          container.append(leftCol, rightCol);
+        }
+
+        for (let i = 1; i <= 7; i++) {
+          const input = container.querySelector(`input.member-input[data-member-slot="${i}"]`);
+          if (input && document.activeElement !== input) {
+            input.value = membersObj['slot_' + i] || '';
+          }
+        }
+      });
+    }
+
+    const bmcMetaDebounces = {};
+    window.updateBmcMeta = function(field, val) {
+      if (!field) return;
+      bmcMetaObj[field] = val;
+      saveLocalFallback();
+      clearTimeout(bmcMetaDebounces[field]);
+      bmcMetaDebounces[field] = setTimeout(() => {
+        if (rtdb && roomCode) {
+          rtdb.ref(`rooms/${roomCode}/bmcMeta`).child(field).set(val).catch(() => {});
+        }
+      }, 300);
+    };
+
+    function renderBmcMetaInputs() {
+      ['designedFor', 'designedBy', 'date', 'version'].forEach((field) => {
+        const el = document.querySelector(`input[data-meta-key="${field}"]`);
+        if (el && document.activeElement !== el) {
+          el.value = bmcMetaObj[field] || '';
+        }
+      });
+    }
+
+    function renderOnlineAvatars() {
+      const container = document.getElementById('online-avatars');
+      if (!container) return;
+      const list = Object.values(presenceMap);
+      if (list.length === 0) list.push({ avatar: myAvatar, name: nickname });
+      container.innerHTML = list.slice(0, 7).map((u) => `
+        <div class="w-7 h-7 rounded-full bg-[#FFFDF9] border border-[#C89548] flex items-center justify-center text-xs" title="${u.name || 'เพื่อนในกลุ่ม'} (ออนไลน์)">
+          ${u.avatar || '✨'}
+        </div>
+      `).join('');
+    }
+
+    // ==================== 7. 15-SECTION GUIDE DRAWER (WASHDROP) ====================
+    function renderGuide(filter = 'all') {
+      const container = document.getElementById('guide-content');
+      const items = filter === 'all' ? GUIDE_DATA : GUIDE_DATA.filter(g => g.board === filter);
+      container.innerHTML = items.map((item) => `
+        <div id="guide-card-${item.id}" class="bg-white rounded-2xl border border-[#E5C890] p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="font-semibold text-[#261914] text-sm">${item.title}</h3>
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#1E4D3B] text-white uppercase">${item.board}</span>
+          </div>
+
+          <div class="bg-[#FFFDF9] border border-[#E5C890]/60 rounded-xl p-3 mb-2">
+            <div class="text-xs font-semibold text-[#261914] mb-0.5">ความหมายของหัวข้อนี้</div>
+            <p class="text-xs text-[#594436] leading-relaxed">${item.meaning}</p>
+          </div>
+
+          <div class="bg-[#FFF6DC]/70 border border-[#E5C890]/60 rounded-xl p-3 mb-2">
+            <div class="text-xs font-semibold text-[#261914] mb-0.5">คำถามชวนคิด</div>
+            <p class="text-xs text-[#594436] leading-relaxed">${item.questions}</p>
+          </div>
+
+          <div class="bg-[#E3F5EC]/60 border border-[#1E4D3B]/20 rounded-xl p-3 mb-2">
+            <div class="text-xs font-semibold text-[#1E4D3B] mb-1">ตัวอย่างที่เห็นภาพชัด (WashDrop)</div>
+            <ul class="text-xs text-[#261914] list-disc pl-4 space-y-1 leading-relaxed">
+              ${item.examples.map(ex => `<li>${ex}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="bg-[#FFE4E8]/55 border border-[#A92638]/20 rounded-xl px-3 py-2 text-xs text-[#7F1D1D]">
+            <strong>เคล็ดลับกันพลาด:</strong> ${item.tip}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.filterGuide = (filter) => {
+      document.querySelectorAll('.gfilter-btn').forEach((btn) => {
+        btn.className = 'gfilter-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-[#261914] border border-[#E5C890]';
+      });
+      const active = document.getElementById('gfilter-' + filter);
+      if (active) active.className = 'gfilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#A92638] text-white';
+      renderGuide(filter);
+    };
+
+    window.toggleGuideDrawer = (force) => {
+      const d = document.getElementById('guide-drawer');
+      if (typeof force === 'boolean') d.classList.toggle('closed', !force);
+      else d.classList.toggle('closed');
+    };
+
+    window.openGuideTopic = (id) => {
+      filterGuide('all');
+      toggleGuideDrawer(true);
+      setTimeout(() => {
+        const card = document.getElementById('guide-card-' + id);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          card.style.outline = '2px solid #C89548';
+          setTimeout(() => { card.style.outline = ''; }, 1600);
+        }
+      }, 140);
+    };
+
+    // ==================== 8. EXPORT PDF (A3 LANDSCAPE) & PNG ====================
+    window.toggleExportMenu = () => document.getElementById('export-menu').classList.toggle('hidden');
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('export-menu');
+      const btn = document.getElementById('export-btn');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    async function captureBoardCanvas(boardId) {
+      document.querySelectorAll('.sticky-note').forEach((el) => {
+        const ta = el.querySelector('.note-textarea');
+        const mirror = el.querySelector('.note-export-text');
+        if (ta && mirror) mirror.textContent = ta.value;
+      });
+
+      const el = document.getElementById('board-' + boardId);
+      const wasHidden = el.classList.contains('hidden');
+      if (wasHidden) el.classList.remove('hidden');
+
+      const prevTransform = el.style.transform;
+      el.style.transform = 'scale(1)';
+      await document.fonts.ready;
+      await new Promise(r => setTimeout(r, 100));
+
+      const canvas = await html2canvas(el, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#FFFFFF',
+        width: 1400,
+        height: 990,
+        windowWidth: 1400,
+        windowHeight: 990
+      });
+
+      el.style.transform = prevTransform;
+      if (wasHidden) el.classList.add('hidden');
+      return canvas;
+    }
+
+    window.exportCurrentPDF = async () => {
+      document.getElementById('export-menu').classList.add('hidden');
+      const loader = document.getElementById('export-loading');
+      document.getElementById('export-loading-text').textContent = 'กำลังสร้างไฟล์ PDF (A3 แนวนอน)...';
+      loader.classList.remove('hidden');
+      document.body.classList.add('export-mode');
+
+      try {
+        const canvas = await captureBoardCanvas(activeBoard);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'l', unit: 'mm', format: 'a3' });
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 420, 297);
+        const names = { cp: 'Customer_Profile', vp: 'Value_Propositions_Map', bmc: 'Business_Model_Canvas' };
+        pdf.save(`NoelStudio_${names[activeBoard]}_${roomCode}.pdf`);
+        showToast('ดาวน์โหลด PDF ขนาด A3 เรียบร้อยแล้ว ✦');
+      } catch (e) {
+        console.error(e);
+        showToast('เกิดข้อผิดพลาดในการสร้าง PDF');
+      } finally {
+        document.body.classList.remove('export-mode');
+        loader.classList.add('hidden');
+        fitBoardToScreen();
+      }
+    };
+
+    window.exportAllPDF = async () => {
+      document.getElementById('export-menu').classList.add('hidden');
+      const loader = document.getElementById('export-loading');
+      loader.classList.remove('hidden');
+      document.body.classList.add('export-mode');
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'l', unit: 'mm', format: 'a3' });
+        const boards = ['cp', 'vp', 'bmc'];
+        for (let i = 0; i < boards.length; i++) {
+          document.getElementById('export-loading-text').textContent = `กำลังรวมหน้า ${i + 1} จาก 3...`;
+          const canvas = await captureBoardCanvas(boards[i]);
+          if (i > 0) pdf.addPage('a3', 'l');
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 420, 297);
+        }
+        pdf.save(`NoelStudio_All_3_A3_${roomCode}.pdf`);
+        showToast('ดาวน์โหลดครบทั้ง 3 หน้า A3 เรียบร้อยแล้ว ✦');
+      } catch (e) {
+        console.error(e);
+        showToast('เกิดข้อผิดพลาดในการสร้าง PDF');
+      } finally {
+        document.body.classList.remove('export-mode');
+        loader.classList.add('hidden');
+        fitBoardToScreen();
+      }
+    };
+
+    window.exportCurrentPNG = async () => {
+      document.getElementById('export-menu').classList.add('hidden');
+      const loader = document.getElementById('export-loading');
+      document.getElementById('export-loading-text').textContent = 'กำลังบันทึกรูปภาพ PNG ความละเอียดสูง...';
+      loader.classList.remove('hidden');
+      document.body.classList.add('export-mode');
+
+      try {
+        const canvas = await captureBoardCanvas(activeBoard);
+        const link = document.createElement('a');
+        link.download = `NoelStudio_${activeBoard}_${roomCode}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('บันทึกรูป PNG เรียบร้อยแล้ว ✦');
+      } catch (e) {
+        console.error(e);
+        showToast('เกิดข้อผิดพลาดในการบันทึกรูป');
+      } finally {
+        document.body.classList.remove('export-mode');
+        loader.classList.add('hidden');
+        fitBoardToScreen();
+      }
+    };
+
+    // ==================== 9. WELCOME MODAL, PROFILE, ROOMS & INVITE ====================
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function getRoomFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      const r = params.get('room');
+      return r ? r.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) : '';
+    }
+
+    function setRoomInURL(code) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', code);
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
+    }
+
+    function renderWelcomeAvatars() {
+      const grid = document.getElementById('welcome-avatar-grid');
+      if (!grid) return;
+      grid.innerHTML = AVATARS.map((av) => `
+        <button type="button" onclick="selectWelcomeAvatar('${av}')" class="h-11 rounded-xl border text-lg flex items-center justify-center transition-colors ${av === welcomeSelectedAvatar ? 'bg-[#FFF6DC] border-[#A92638] ring-1 ring-[#A92638]' : 'bg-white border-[#E5C890] hover:bg-[#F6EFE4]'}">
+          ${av}
+        </button>
+      `).join('');
+    }
+
+    window.selectWelcomeAvatar = (av) => {
+      welcomeSelectedAvatar = av;
+      renderWelcomeAvatars();
+    };
+
+    window.randomizeWelcomeRoom = () => {
+      document.getElementById('welcome-room-input').value = generateRoomCode();
+    };
+
+    window.completeWelcomeSetup = () => {
+      const nameInput = document.getElementById('welcome-name-input');
+      const errEl = document.getElementById('welcome-name-error');
+      const roomInput = document.getElementById('welcome-room-input');
+
+      const nameVal = nameInput.value.trim();
+      if (!nameVal) {
+        errEl.classList.remove('hidden');
+        nameInput.focus();
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      nickname = nameVal;
+      myAvatar = welcomeSelectedAvatar;
+      document.getElementById('nickname-display').textContent = nickname;
+      document.getElementById('my-avatar-display').textContent = myAvatar;
+
+      try {
+        sessionStorage.setItem('noel_studio_profile', JSON.stringify({ nickname, avatar: myAvatar }));
+      } catch (e) {}
+
+      const chosenRoom = roomInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || generateRoomCode();
+      document.getElementById('welcome-modal').classList.add('hidden');
+      connectToRoom(chosenRoom);
+      showToast(`ยินดีต้อนรับ ${myAvatar} ${nickname} เข้าสู่ห้อง ${chosenRoom} ✦`);
+    };
+
+    window.openRoomModal = () => {
+      document.getElementById('join-room-input').value = '';
+      document.getElementById('room-modal').classList.remove('hidden');
+    };
+
+    window.openProfileModal = () => {
+      document.getElementById('nickname-input').value = nickname;
+      const grid = document.getElementById('avatar-picker-grid');
+      grid.innerHTML = AVATARS.map((av) => `
+        <button type="button" onclick="selectProfileAvatar('${av}')" class="h-11 rounded-xl border text-lg flex items-center justify-center transition-colors ${av === myAvatar ? 'bg-[#FFF6DC] border-[#A92638] ring-1 ring-[#A92638]' : 'bg-white border-[#E5C890] hover:bg-[#F6EFE4]'}">
+          ${av}
+        </button>
+      `).join('');
+      document.getElementById('profile-modal').classList.remove('hidden');
+    };
+
+    window.selectProfileAvatar = (av) => {
+      myAvatar = av;
+      openProfileModal();
+    };
+
+    window.saveProfileSettings = () => {
+      const val = document.getElementById('nickname-input').value.trim();
+      nickname = val || 'เพื่อนในกลุ่ม';
+      document.getElementById('nickname-display').textContent = nickname;
+      document.getElementById('my-avatar-display').textContent = myAvatar;
+      try {
+        sessionStorage.setItem('noel_studio_profile', JSON.stringify({ nickname, avatar: myAvatar }));
+      } catch (e) {}
+      closeModal('profile-modal');
+      registerPresence();
+      showToast(`อัปเดตโปรไฟล์เป็น ${myAvatar} ${nickname} แล้ว ✦`);
+    };
+
+    window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+    window.joinRoomFromInput = () => {
+      const val = document.getElementById('join-room-input').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!val) return showToast('กรุณากรอกรหัสห้องก่อน');
+      closeModal('room-modal');
+      connectToRoom(val);
+      showToast(`เข้าห้อง ${val} เรียบร้อยแล้ว ✦`);
+    };
+
+    window.createNewRoom = () => {
+      const code = generateRoomCode();
+      closeModal('room-modal');
+      connectToRoom(code);
+      showToast(`สร้างห้องใหม่ ${code} แล้ว ✦`);
+    };
+
+    window.copyInviteLink = () => {
+      let inviteText = `มาทำใบงาน A3 บน Noel Studio ✦ ด้วยกัน! รหัสห้อง: ${roomCode}`;
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', roomCode);
+        inviteText = url.toString();
+      } catch (e) {}
+
+      const temp = document.createElement('textarea');
+      temp.value = inviteText;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(`คัดลอกลิงก์ห้อง ${roomCode} แล้ว ส่งให้เพื่อนได้เลย ✦`);
+      } catch (e) {
+        showToast(`รหัสห้องของคุณคือ: ${roomCode}`);
+      }
+      document.body.removeChild(temp);
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2600);
+    }
+
+    // ==================== 10. BOOTSTRAP ====================
+    window.addEventListener('load', () => {
+      renderGuide('all');
+      renderMembersInputs();
+      fitBoardToScreen();
+      initFirebase();
+
+      const initialRoom = getRoomFromURL() || generateRoomCode();
+      let savedProfile = null;
+      try {
+        const raw = sessionStorage.getItem('noel_studio_profile');
+        if (raw) savedProfile = JSON.parse(raw);
+      } catch (e) {}
+
+      if (savedProfile && savedProfile.nickname) {
+        nickname = savedProfile.nickname;
+        myAvatar = savedProfile.avatar || myAvatar;
+        document.getElementById('nickname-display').textContent = nickname;
+        document.getElementById('my-avatar-display').textContent = myAvatar;
+        document.getElementById('welcome-modal').classList.add('hidden');
+        connectToRoom(initialRoom);
+      } else {
+        welcomeSelectedAvatar = myAvatar;
+        renderWelcomeAvatars();
+        document.getElementById('welcome-room-input').value = initialRoom;
+        document.getElementById('welcome-modal').classList.remove('hidden');
+        document.getElementById('welcome-name-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') window.completeWelcomeSetup();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+```
