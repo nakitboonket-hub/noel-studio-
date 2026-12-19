@@ -1214,6 +1214,7 @@
 
     // ==================== 2. GLOBAL APPLICATION STATE (SINGLE DECLARATIONS ONLY) ====================
     let roomCode = '';
+    let connectedRoomCode = '';
     let nickname = '';
     let myAvatar = AVATARS[0];
     const myClientId = 'u_' + Math.random().toString(36).slice(2, 10);
@@ -1392,6 +1393,10 @@
     function connectToRoom(code) {
       detachRoomListeners();
       roomCode = sanitizeRoomCode(code);
+      connectedRoomCode = roomCode;
+      try {
+        localStorage.setItem('noel_last_room', roomCode);
+      } catch (_) {}
       updateURLRoom(roomCode);
       document.getElementById('room-code-display').textContent = roomCode;
 
@@ -2158,8 +2163,12 @@
       const nameInp = document.getElementById('input-nickname');
       const roomInp = document.getElementById('input-roomcode');
       if (!modal) return;
+      let lastRoom = '';
+      try {
+        lastRoom = localStorage.getItem('noel_last_room') || '';
+      } catch (_) {}
       nameInp.value = nickname || '';
-      roomInp.value = roomCode || getRoomFromURL() || generateRoomCode();
+      roomInp.value = connectedRoomCode || getRoomFromURL() || lastRoom || generateRoomCode();
       renderAvatarPicker();
       modal.classList.remove('hidden');
       if (!isEditing) {
@@ -2186,7 +2195,7 @@
       document.getElementById('my-avatar-badge').textContent = myAvatar;
       document.getElementById('welcome-modal').classList.add('hidden');
 
-      if (targetRoom !== roomCode) {
+      if (targetRoom !== connectedRoomCode) {
         connectToRoom(targetRoom);
       } else {
         registerPresence();
@@ -2424,6 +2433,10 @@
       const urlRoom = getRoomFromURL();
       const savedName = sessionStorage.getItem('noel_nickname');
       const savedAvatar = sessionStorage.getItem('noel_avatar');
+      let lastRoom = '';
+      try {
+        lastRoom = localStorage.getItem('noel_last_room') || '';
+      } catch (_) {}
 
       if (savedAvatar && AVATARS.includes(savedAvatar)) {
         myAvatar = savedAvatar;
@@ -2434,9 +2447,8 @@
         document.getElementById('my-name-badge').textContent = nickname;
         document.getElementById('my-avatar-badge').textContent = myAvatar;
         document.getElementById('welcome-modal').classList.add('hidden');
-        connectToRoom(urlRoom || generateRoomCode());
+        connectToRoom(urlRoom || lastRoom || generateRoomCode());
       } else {
-        roomCode = urlRoom || generateRoomCode();
         openWelcomeModal(false);
       }
     });
